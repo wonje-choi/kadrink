@@ -1,0 +1,171 @@
+div(class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6")
+
+    //- 헤더
+    div(class="flex items-center justify-between mb-4")
+        div
+            h1(class="text-lg font-bold text-zinc-900") 전통주 둘러보기
+            p(class="text-[12px] text-zinc-500 mt-0.5") 총 {{ total }}건 · 승인된 상품만 노출됩니다
+        div(class="flex items-center gap-2")
+            select(class="text-[13px] px-3 py-1.5 border border-zinc-200 rounded-md bg-white",
+                   [(ngModel)]="filter.sort",
+                   (change)="search()")
+                option(*ngFor="let s of sorts", [value]="s.value") {{ s.label }}
+            button(class="md:hidden inline-flex items-center gap-1 px-3 py-1.5 border border-zinc-200 rounded-md text-[13px] bg-white",
+                   (click)="toggleMobileFilter()")
+                i(class="fa-solid fa-filter")
+                span 필터
+
+    //- 카테고리 칩
+    div(class="flex flex-wrap gap-1.5 mb-4")
+        button(*ngFor="let c of categories",
+               (click)="pickCategory(c)",
+               class="px-3 py-1.5 rounded-full text-[12px] border transition",
+               [class.bg-amber-600]="filter.category===c",
+               [class.text-white]="filter.category===c",
+               [class.border-amber-600]="filter.category===c",
+               [class.bg-white]="filter.category!==c",
+               [class.text-zinc-700]="filter.category!==c",
+               [class.border-zinc-200]="filter.category!==c") {{ c }}
+
+    div(class="grid grid-cols-1 md:grid-cols-[260px_1fr] gap-6")
+
+        //- ========== 필터 사이드바 ==========
+        aside(class="bg-white rounded-xl border border-zinc-100 p-4 space-y-5 self-start",
+              [class.hidden]="!mobileFilterOpen",
+              class="md:!block")
+
+            div
+                label(class="block text-[12px] font-semibold text-zinc-700 mb-1.5") 검색어
+                input(type="text",
+                      class="w-full px-3 py-2 border border-zinc-200 rounded-md text-[13px]",
+                      placeholder="상품명",
+                      [(ngModel)]="filter.text",
+                      (keydown.enter)="search()")
+
+            div
+                label(class="block text-[12px] font-semibold text-zinc-700 mb-1.5") 법적 분류
+                div(class="flex flex-wrap gap-1")
+                    button(*ngFor="let l of legals",
+                           (click)="filter.legal_category = filter.legal_category===l ? '' : l; search()",
+                           class="text-[11px] px-2 py-1 rounded border",
+                           [class.bg-emerald-600]="filter.legal_category===l",
+                           [class.text-white]="filter.legal_category===l",
+                           [class.border-emerald-600]="filter.legal_category===l",
+                           [class.bg-white]="filter.legal_category!==l",
+                           [class.text-zinc-600]="filter.legal_category!==l",
+                           [class.border-zinc-200]="filter.legal_category!==l") {{ l }}
+
+            div
+                label(class="block text-[12px] font-semibold text-zinc-700 mb-1.5") 지역
+                select(class="w-full px-2 py-1.5 border border-zinc-200 rounded-md text-[13px] bg-white",
+                       [(ngModel)]="filter.region",
+                       (change)="search()")
+                    option(value="") 전체
+                    option(*ngFor="let r of regions", [value]="r") {{ r }}
+
+            div
+                label(class="block text-[12px] font-semibold text-zinc-700 mb-1.5") 양조장
+                select(class="w-full px-2 py-1.5 border border-zinc-200 rounded-md text-[13px] bg-white",
+                       [(ngModel)]="filter.brewery_id",
+                       (change)="search()")
+                    option(value="") 전체
+                    option(*ngFor="let b of breweries", [value]="b.id") {{ b.name }}
+
+            div
+                label(class="block text-[12px] font-semibold text-zinc-700 mb-1.5") 도수 (%)
+                div(class="flex items-center gap-1")
+                    input(type="number", placeholder="최소",
+                          class="w-full px-2 py-1.5 border border-zinc-200 rounded-md text-[13px]",
+                          [(ngModel)]="filter.abv_min",
+                          (change)="search()")
+                    span(class="text-zinc-400") ~
+                    input(type="number", placeholder="최대",
+                          class="w-full px-2 py-1.5 border border-zinc-200 rounded-md text-[13px]",
+                          [(ngModel)]="filter.abv_max",
+                          (change)="search()")
+
+            div
+                label(class="block text-[12px] font-semibold text-zinc-700 mb-1.5") 가격 (원)
+                div(class="flex items-center gap-1")
+                    input(type="number", placeholder="최소",
+                          class="w-full px-2 py-1.5 border border-zinc-200 rounded-md text-[13px]",
+                          [(ngModel)]="filter.price_min",
+                          (change)="search()")
+                    span(class="text-zinc-400") ~
+                    input(type="number", placeholder="최대",
+                          class="w-full px-2 py-1.5 border border-zinc-200 rounded-md text-[13px]",
+                          [(ngModel)]="filter.price_max",
+                          (change)="search()")
+
+            div
+                label(class="block text-[12px] font-semibold text-zinc-700 mb-1.5") 음식 페어링
+                div(class="flex flex-wrap gap-1")
+                    button(*ngFor="let t of pairingTags",
+                           (click)="pickPairing(t)",
+                           class="text-[11px] px-2 py-1 rounded border",
+                           [class.bg-rose-600]="filter.pairing===t",
+                           [class.text-white]="filter.pairing===t",
+                           [class.border-rose-600]="filter.pairing===t",
+                           [class.bg-white]="filter.pairing!==t",
+                           [class.text-zinc-600]="filter.pairing!==t",
+                           [class.border-zinc-200]="filter.pairing!==t") {{ t }}
+
+            label(class="flex items-center gap-2 cursor-pointer text-[12px] text-zinc-700")
+                input(type="checkbox",
+                      [checked]="filter.delivery_only==='1'",
+                      (change)="filter.delivery_only = filter.delivery_only==='1' ? '' : '1'; search()")
+                span 택배 가능 상품만
+
+            button(class="w-full text-[12px] text-zinc-500 hover:text-zinc-800 py-2 border-t border-zinc-100",
+                   (click)="resetFilter()")
+                i(class="fa-solid fa-rotate-left mr-1")
+                | 필터 초기화
+
+        //- ========== 상품 카드 그리드 ==========
+        div
+            div(*ngIf="loaded && rows.length===0", class="bg-white rounded-xl border border-zinc-100 p-10 text-center")
+                i(class="fa-solid fa-wine-bottle text-zinc-200 text-4xl mb-2")
+                p(class="text-[13px] text-zinc-500") 조건에 맞는 상품이 없습니다.
+                button(class="mt-3 text-[12px] text-amber-700 hover:underline", (click)="resetFilter()") 필터 초기화
+
+            div(class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3")
+                div(*ngFor="let l of rows",
+                    (click)="goLiquor(l.id)",
+                    class="cursor-pointer bg-white rounded-xl border border-zinc-100 hover:border-amber-300 hover:shadow transition p-3")
+                    div(class="liquor-card-image aspect-[4/3] bg-gradient-to-br from-amber-100 to-rose-100 rounded-md mb-2 flex items-center justify-center overflow-hidden")
+                        img(*ngIf="liquorImage(l)",
+                            [src]="liquorImage(l)",
+                            [alt]="l.name",
+                            loading="lazy",
+                            (error)="markImageFailed(l)")
+                        i(*ngIf="!liquorImage(l)", class="fa-solid fa-wine-bottle text-amber-700/40 text-3xl")
+                    div(class="flex flex-wrap gap-1 mb-1")
+                        span(class="text-[10px] px-1.5 py-0.5 rounded", [class]="legal(l).bg + ' ' + legal(l).text") {{ legal(l).label }}
+                        span(class="text-[10px] px-1.5 py-0.5 rounded", [class]="delivery(l).bg + ' ' + delivery(l).text") {{ delivery(l).label }}
+                    p(class="text-[13px] font-semibold text-zinc-900 truncate") {{ l.name }}
+                    p(class="text-[11px] text-zinc-500 truncate") {{ l.brewery_name }} · {{ l.region }}
+                    p(class="text-[11px] text-zinc-400 mt-0.5") {{ l.abv }}% · {{ l.volume }}ml
+                    div(class="flex items-center justify-between mt-1.5")
+                        span(class="text-[12px] font-bold text-amber-700") {{ formatPrice(l.price) }}
+                        span(class="text-[10px] text-zinc-500")
+                            i(class="fa-solid fa-star text-amber-400 mr-0.5")
+                            | {{ l.rating_avg || '-' }}
+
+            //- 페이지네이션
+            div(*ngIf="totalPages > 1", class="flex items-center justify-center gap-1 mt-6")
+                button(class="px-3 py-1.5 text-[12px] border border-zinc-200 rounded bg-white disabled:opacity-40",
+                       [disabled]="page<=1",
+                       (click)="goPage(page-1)") 이전
+                span(class="px-3 py-1.5 text-[12px] text-zinc-700") {{ page }} / {{ totalPages }}
+                button(class="px-3 py-1.5 text-[12px] border border-zinc-200 rounded bg-white disabled:opacity-40",
+                       [disabled]="page>=totalPages",
+                       (click)="goPage(page+1)") 다음
+
+    //- 컴플라이언스 안내
+    div(class="mt-8 bg-amber-50 border border-amber-200 rounded-lg p-4 text-[12px] text-amber-900 leading-relaxed")
+        p
+            i(class="fa-solid fa-circle-info mr-1")
+            strong 안내
+        p(class="mt-1") 본 페이지에는 「전통주 등의 산업진흥에 관한 법률」상 통신판매 가능한 민속주·지역특산주를 중심으로 노출합니다.
+        p 일반 주류는 현행법상 온라인 판매가 제한될 수 있어 사용자 노출에서 제외됩니다.
+        p 실제 구매 전 판매자의 주류 면허·통신판매 승인을 반드시 확인하세요. (현재 결제·배송은 모의 기능)

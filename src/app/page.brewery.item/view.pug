@@ -1,0 +1,81 @@
+div(class="w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6", *ngIf="loaded && item")
+
+    div(class="bg-white border border-zinc-100 rounded-lg overflow-hidden")
+        div(class="h-44 sm:h-56 bg-gradient-to-br from-rose-200 to-amber-200 flex items-center justify-center")
+            i(class="fa-solid fa-warehouse text-rose-700/40 text-6xl")
+        div(class="p-5 sm:p-6")
+            div(class="flex flex-wrap items-center gap-1.5 mb-2")
+                span(class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700") {{ item.region }}
+                span(*ngIf="item.featured", class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800") 추천 양조장
+            h1(class="text-xl sm:text-2xl font-bold text-zinc-900") {{ item.name }}
+            p(class="text-[13px] text-zinc-600 mt-2 leading-relaxed") {{ item.description }}
+            p(class="text-[12px] text-zinc-500 mt-4 leading-relaxed") {{ item.story }}
+
+            div(class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-5 pt-5 border-t border-zinc-100")
+                div
+                    p(class="text-[11px] text-zinc-500") 대표 제품
+                    div(class="flex flex-wrap gap-1 mt-2")
+                        span(*ngFor="let p of productList()",
+                             class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-700") {{ p }}
+                div
+                    p(class="text-[11px] text-zinc-500") 견학 정보
+                    p(class="text-[12px] text-zinc-800 mt-1") {{ item.visit_info || '-' }}
+                div
+                    p(class="text-[11px] text-zinc-500") 공식 채널
+                    a(*ngIf="item.website", [href]="item.website", target="_blank", rel="noopener",
+                      class="inline-flex text-[12px] text-amber-700 hover:underline mt-1")
+                        | 홈페이지
+                        i(class="fa-solid fa-arrow-up-right-from-square ml-1")
+                    span(*ngIf="!item.website", class="block text-[12px] text-zinc-400 mt-1") -
+
+    section
+        div(class="flex items-center justify-between mb-3")
+            h2(class="text-[15px] font-bold text-zinc-900") 대표 상품
+            a([href]="'/liquor?brewery_id=' + item.id", class="text-[12px] text-amber-700 hover:underline") 전체 보기
+        div(*ngIf="products.length===0", class="bg-white border border-zinc-100 rounded-lg p-8 text-center text-[13px] text-zinc-500") 등록된 판매 상품이 없습니다.
+        div(class="grid grid-cols-2 sm:grid-cols-4 gap-3")
+            a(*ngFor="let l of products",
+              [href]="'/liquor/' + l.id",
+              class="bg-white rounded-lg border border-zinc-100 hover:border-amber-300 hover:shadow-sm transition p-3")
+                div(class="product-card-image aspect-[4/3] bg-gradient-to-br from-amber-100 to-rose-100 rounded-md mb-2 flex items-center justify-center overflow-hidden")
+                    img(*ngIf="liquorImage(l)",
+                        [src]="liquorImage(l)",
+                        [alt]="l.name",
+                        loading="lazy",
+                        (error)="markLiquorImageFailed(l)")
+                    i(*ngIf="!liquorImage(l)", class="fa-solid fa-wine-bottle text-amber-700/40 text-3xl")
+                div(class="flex flex-wrap gap-1 mb-1")
+                    span(class="text-[10px] px-1.5 py-0.5 rounded", [class]="legal(l).bg + ' ' + legal(l).text") {{ legal(l).label }}
+                    span(class="text-[10px] px-1.5 py-0.5 rounded", [class]="delivery(l).bg + ' ' + delivery(l).text") {{ delivery(l).label }}
+                p(class="text-[13px] font-semibold text-zinc-900 truncate") {{ l.name }}
+                p(class="text-[11px] text-zinc-500") {{ l.abv }}% · {{ l.volume }}ml
+                p(class="text-[12px] font-bold text-amber-700 mt-1") {{ formatPrice(l.price) }}
+
+    section
+        div(class="flex items-center justify-between mb-3")
+            h2(class="text-[15px] font-bold text-zinc-900") 관련 소식
+            a(href="/news?type=양조장", class="text-[12px] text-amber-700 hover:underline") 뉴스 더보기
+        div(*ngIf="news.length===0", class="bg-white border border-zinc-100 rounded-lg p-8 text-center text-[13px] text-zinc-500") 관련 소식이 아직 없습니다.
+        div(class="grid grid-cols-1 md:grid-cols-2 gap-3")
+            a(*ngFor="let n of news",
+              [href]="n.url",
+              target="_blank",
+              rel="noopener",
+              class="news-card bg-white border border-zinc-100 rounded-lg hover:border-amber-300 hover:shadow-sm transition overflow-hidden")
+                div(class="news-card-media")
+                    img(*ngIf="newsImage(n)",
+                        [src]="newsImage(n)",
+                        [alt]="newsVisualLabel(n)",
+                        loading="lazy",
+                        (error)="markNewsImageFailed(n)")
+                    div(*ngIf="!newsImage(n)", class="news-visual", [ngClass]="newsVisualClass(n)")
+                        i([class]="newsIcon(n)")
+                        span {{ newsVisualLabel(n) }}
+                        small(*ngIf="n.visual_subtitle") {{ n.visual_subtitle }}
+                div(class="p-4")
+                    div(class="flex items-center justify-between gap-2 mb-2")
+                        span(class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800") {{ n.type }}
+                        span(class="text-[11px] text-zinc-400") {{ formatDate(n.published_at) }}
+                    h3(class="text-[14px] font-bold text-zinc-900 line-clamp-2") {{ n.title }}
+                    p(class="text-[12px] text-zinc-500 line-clamp-2 mt-1") {{ n.summary || '요약 정보가 없습니다.' }}
+                    p(class="text-[11px] text-zinc-500 mt-3 truncate") {{ n.source }}

@@ -1,0 +1,64 @@
+:host { display: block; height: 100%; }
+
+.admin-liquor-modal-hidden {
+    display: none !important;
+}
+
+.admin-liquor-modal-panel {
+    contain: layout paint;
+}
+
+.admin-liquor-thumb {
+    width: 54px;
+    height: 42px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #fff7ed 0%, #fef3c7 58%, #ecfdf5 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #b45309;
+}
+
+.admin-liquor-thumb img,
+.admin-liquor-preview img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+}
+
+.admin-liquor-preview {
+    aspect-ratio: 4 / 3;
+    min-height: 120px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #fff7ed 0%, #fee2e2 58%, #ecfdf5 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(180, 83, 9, 0.62);
+    font-size: 42px;
+}
+
+.official-candidate-image {
+    aspect-ratio: 4 / 3;
+    background: #fafafa;
+    overflow: hidden;
+}
+
+.official-candidate-image img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+}
+
+.official-candidate-empty {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #d4d4d8;
+    font-size: 32px;
+}

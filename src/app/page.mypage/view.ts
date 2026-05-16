@@ -1,95 +1,137 @@
-import { OnInit } from '@angular/core';
+import { OnInit, OnDestroy } from '@angular/core';
+import { Router, NavigationEnd } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { Service } from '@wiz/libs/portal/season/service';
+import {
+    CATEGORIES, REGIONS, ABV_OPTIONS, TASTE_OPTIONS,
+} from '@wiz/libs/portal/liquor/constants';
+import { legalBadge, deliveryBadge } from '@wiz/libs/portal/liquor/compliance';
 
-export class Component implements OnInit {
+declare const wiz: any;
+declare const WizRoute: any;
+
+const TABS = [
+    { value: 'info', label: '내 정보', icon: 'fa-user' },
+    { value: 'favorites', label: '관심 상품', icon: 'fa-heart' },
+    { value: 'recent', label: '최근 본 상품', icon: 'fa-clock-rotate-left' },
+    { value: 'orders', label: '주문 내역', icon: 'fa-receipt' },
+    { value: 'preferences', label: '취향 / 추천', icon: 'fa-sparkles' },
+];
+
+export class Component implements OnInit, OnDestroy {
+
+    public tabs = TABS;
+    public tab = 'info';
+
     public user: any = null;
-    public saving: boolean = false;
+    public profileForm: any = { name: '', mobile: '', address: '' };
 
-    public passwordForm: any = {
-        current_password: '',
-        new_password: '',
-        confirm_password: ''
-    };
-    public changingPassword: boolean = false;
+    public favorites: any[] = [];
+    public recents: any[] = [];
+    public orders: any[] = [];
 
-    constructor(public service: Service) { }
+    public categories = CATEGORIES;
+    public regions = REGIONS;
+    public abvs = ABV_OPTIONS;
+    public tastes = TASTE_OPTIONS;
+    public prefs: any = { abv: '', taste: '', category: '', region: '' };
+    public recommendItems: any[] = [];
+    public recommendReason = '';
+
+    private routerSub?: Subscription;
+
+    constructor(public service: Service, private router: Router) { }
 
     public async ngOnInit() {
         await this.service.init();
-        await this.service.auth.allow("/access");
-        await this.load();
-    }
+        await this.loadInfo();
+        this.tab = WizRoute.segment.tab || 'info';
+        await this.loadTab();
 
-    public async load() {
-        const { code, data } = await wiz.call("get");
-        if (code === 200) {
-            this.user = data;
-        }
-        await this.service.render();
-    }
-
-    public async updateProfile() {
-        if (!this.user.name) {
-            await this.service.modal.error("이름을 입력해주세요.");
-            return;
-        }
-
-        this.saving = true;
-        await this.service.render();
-
-        const { code, data } = await wiz.call("update_profile", {
-            name: this.user.name,
-            mobile: this.user.mobile || ''
+        this.routerSub = this.router.events.subscribe(async (ev) => {
+            if (ev instanceof NavigationEnd) {
+                const newTab = WizRoute.segment.tab || 'info';
+                if (newTab !== this.tab) {
+                    this.tab = newTab;
+                    await this.loadTab();
+                }
+            }
         });
+    }
 
-        await this.service.sleep(500);
-        this.saving = false;
+    public ngOnDestroy() {
+        if (this.routerSub) this.routerSub.unsubscribe();
+    }
 
-        if (code === 200) {
-            await this.service.modal.success("프로필이 업데이트되었습니다.");
-        } else {
-            await this.service.modal.error(data || "업데이트에 실패했습니다.");
+    public goTab(t: string) {
+        location.href = '/mypage/' + t;
+    }
+
+    public async loadInfo() {
+        const res = await wiz.call('info', {});
+        if (res?.code === 200) {
+            this.user = res.data.user;
+            this.profileForm = {
+                name: this.user.name || '',
+                mobile: this.user.mobile || '',
+                address: this.user.address || '',
+            };
+            this.prefs = {
+                abv: this.user.preferences?.abv || '',
+                taste: this.user.preferences?.taste || '',
+                category: this.user.preferences?.category || '',
+                region: this.user.preferences?.region || '',
+            };
         }
         await this.service.render();
     }
 
-    public async changePassword() {
-        const { current_password, new_password, confirm_password } = this.passwordForm;
-
-        if (!current_password) {
-            await this.service.modal.error("현재 비밀번호를 입력해주세요.");
-            return;
-        }
-        if (!new_password) {
-            await this.service.modal.error("새 비밀번호를 입력해주세요.");
-            return;
-        }
-        if (new_password.length < 8) {
-            await this.service.modal.error("새 비밀번호는 8자 이상이어야 합니다.");
-            return;
-        }
-        if (new_password !== confirm_password) {
-            await this.service.modal.error("새 비밀번호가 일치하지 않습니다.");
-            return;
-        }
-
-        this.changingPassword = true;
-        await this.service.render();
-
-        const { code, data } = await wiz.call("change_password", {
-            current_password: current_password,
-            new_password: new_password
-        });
-
-        await this.service.sleep(500);
-        this.changingPassword = false;
-
-        if (code === 200) {
-            await this.service.modal.success("비밀번호가 변경되었습니다.");
-            this.passwordForm = { current_password: '', new_password: '', confirm_password: '' };
-        } else {
-            await this.service.modal.error(data || "비밀번호 변경에 실패했습니다.");
+    public async loadTab() {
+        if (this.tab === 'favorites') {
+            const r = await wiz.call('favorites', {});
+            this.favorites = r?.data?.items || [];
+        } else if (this.tab === 'recent') {
+            const r = await wiz.call('recents', {});
+            this.recents = r?.data?.items || [];
+        } else if (this.tab === 'orders') {
+            const r = await wiz.call('orders', {});
+            this.orders = r?.data?.rows || [];
+        } else if (this.tab === 'preferences') {
+            await this.loadRecommendations();
         }
         await this.service.render();
     }
+
+    public async saveProfile() {
+        const res = await wiz.call('update_profile', this.profileForm);
+        if (res?.code === 200) {
+            await this.service.alert.show({ title: '저장됨', message: '개인정보가 업데이트되었습니다.' });
+            await this.loadInfo();
+        } else {
+            await this.service.alert.show({ title: '오류', message: res?.data?.message || '저장 실패' });
+        }
+    }
+
+    public async savePreferences() {
+        const res = await wiz.call('update_preferences', this.prefs);
+        if (res?.code === 200) {
+            await this.loadRecommendations();
+            await this.service.alert.show({ title: '저장됨', message: '취향 정보가 반영되었습니다.' });
+        }
+        await this.service.render();
+    }
+
+    public async loadRecommendations() {
+        const r = await wiz.call('recommendations', {});
+        if (r?.code === 200) {
+            this.recommendItems = r.data.items || [];
+            this.recommendReason = r.data.reason || '';
+        }
+        await this.service.render();
+    }
+
+    public legal(item: any) { return legalBadge(item); }
+    public delivery(item: any) { return deliveryBadge(item); }
+    public formatPrice(p: any) { return p ? Number(p).toLocaleString('ko-KR') + '원' : '-'; }
+    public goLiquor(id: string) { location.href = '/liquor/' + id; }
 }

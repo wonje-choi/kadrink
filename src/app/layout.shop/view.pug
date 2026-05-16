@@ -1,0 +1,121 @@
+//- ===== 상단 네비게이션 =====
+header(class="sticky top-0 z-30 bg-white border-b border-zinc-200 shadow-sm")
+    div(class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center gap-3")
+        //- 로고
+        a(href="/", class="brand-logo text-lg sm:text-xl mr-2 select-none") 우리술 마켓
+
+        //- 데스크톱 메뉴
+        nav(class="hidden md:flex items-center gap-1 ml-2")
+            a(href="/",
+              [class.text-amber-700]="isActive('/') && currentUrl==='/'",
+              [class.font-semibold]="isActive('/') && currentUrl==='/'",
+              class="px-3 py-2 rounded-md text-[13px] hover:bg-amber-50 text-zinc-700") 메인
+            a(href="/liquor",
+              [class.text-amber-700]="isActive('/liquor')",
+              [class.font-semibold]="isActive('/liquor')",
+              class="px-3 py-2 rounded-md text-[13px] hover:bg-amber-50 text-zinc-700") 전통주
+            a(href="/news",
+              [class.text-amber-700]="isActive('/news')",
+              [class.font-semibold]="isActive('/news')",
+              class="px-3 py-2 rounded-md text-[13px] hover:bg-amber-50 text-zinc-700") 뉴스
+            a(href="/brewery",
+              [class.text-amber-700]="isActive('/brewery')",
+              [class.font-semibold]="isActive('/brewery')",
+              class="px-3 py-2 rounded-md text-[13px] hover:bg-amber-50 text-zinc-700") 양조장
+            a(*ngIf="user", href="/mypage",
+              [class.text-amber-700]="isActive('/mypage')",
+              [class.font-semibold]="isActive('/mypage')",
+              class="px-3 py-2 rounded-md text-[13px] hover:bg-amber-50 text-zinc-700") 마이페이지
+            a(*ngIf="isAdmin()", href="/admin",
+              [class.text-rose-700]="isActive('/admin')",
+              [class.font-semibold]="isActive('/admin')",
+              class="px-3 py-2 rounded-md text-[13px] hover:bg-rose-50 text-rose-600") 관리자
+
+        div(class="flex-1")
+
+        //- 우측 사용자 영역
+        div(class="hidden md:flex items-center gap-2")
+            ng-container(*ngIf="user; else guestTpl")
+                span(class="text-[12px] text-zinc-500") {{ user.name || user.email }} 님
+                span(*ngIf="isAdmin()",
+                     class="px-2 py-0.5 text-[11px] rounded bg-rose-50 text-rose-700 font-semibold") 관리자
+                button(class="text-[13px] px-3 py-1.5 rounded-md border border-zinc-200 hover:bg-zinc-50",
+                       (click)="logout()") 로그아웃
+            ng-template(#guestTpl="")
+                button(class="text-[13px] px-3 py-1.5 rounded-md bg-amber-600 text-white hover:bg-amber-700",
+                       (click)="goLogin()") 로그인
+
+        //- 모바일 햄버거
+        button(class="md:hidden p-2 rounded-md hover:bg-zinc-100",
+               (click)="toggleMobileMenu()", aria-label="menu")
+            i(class="fa-solid fa-bars text-zinc-700")
+
+    //- 모바일 드롭다운 메뉴
+    div(*ngIf="mobileMenuOpen", class="md:hidden border-t border-zinc-100 bg-white")
+        div(class="px-4 py-3 flex flex-col gap-1")
+            a(href="/", class="px-2 py-2 rounded text-[13px] hover:bg-amber-50") 메인
+            a(href="/liquor", class="px-2 py-2 rounded text-[13px] hover:bg-amber-50") 전통주
+            a(href="/news", class="px-2 py-2 rounded text-[13px] hover:bg-amber-50") 뉴스
+            a(href="/brewery", class="px-2 py-2 rounded text-[13px] hover:bg-amber-50") 양조장
+            a(*ngIf="user", href="/mypage", class="px-2 py-2 rounded text-[13px] hover:bg-amber-50") 마이페이지
+            a(*ngIf="isAdmin()", href="/admin", class="px-2 py-2 rounded text-[13px] text-rose-600 hover:bg-rose-50") 관리자
+            div(class="h-px bg-zinc-100 my-1")
+            button(*ngIf="user", class="text-left px-2 py-2 rounded text-[13px] hover:bg-zinc-50",
+                   (click)="logout()") 로그아웃
+            button(*ngIf="!user", class="text-left px-2 py-2 rounded text-[13px] text-amber-700 hover:bg-amber-50",
+                   (click)="goLogin()") 로그인
+
+//- ===== 본문 =====
+main(class="flex-1 min-h-0 w-full pb-20 md:pb-0")
+    router-outlet
+
+//- ===== 푸터 =====
+footer(class="border-t border-zinc-200 bg-white text-zinc-600")
+    div(class="max-w-7xl mx-auto px-4 sm:px-6 py-6 text-[12px] leading-relaxed")
+        div(class="flex flex-wrap items-center gap-x-4 gap-y-1 mb-3")
+            span(class="font-semibold text-zinc-800") 우리술 마켓 (Mock 데모)
+            span(class="text-zinc-400") · 전통주(민속주/지역특산주) 정보 플랫폼
+        ul(class="space-y-1 text-zinc-500")
+            li
+                i(class="fa-solid fa-shield-halved text-amber-600 mr-1")
+                span 본 서비스는 만 19세 이상만 이용할 수 있습니다. 청소년에게 술을 판매하지 않습니다.
+            li
+                i(class="fa-solid fa-triangle-exclamation text-rose-600 mr-1")
+                span 지나친 음주는 뇌졸중·기억력 손상이나 치매를 유발할 수 있으며, 임신 중 음주는 기형아 출생 위험을 높입니다.
+            li
+                i(class="fa-solid fa-circle-info text-indigo-600 mr-1")
+                span 본 플랫폼은 「전통주 등의 산업진흥에 관한 법률」상 민속주·지역특산주 중심으로 운영됩니다.
+            li
+                i(class="fa-solid fa-flask text-zinc-500 mr-1")
+                span 실제 결제·배송은 법률 검토 전까지 모의(Mock) 기능으로 동작합니다. 판매자별 주류 판매업면허/통신판매 승인 상태를 별도 확인하세요.
+
+//- ===== 모달/로딩/모바일 하단 네비 =====
+wiz-portal-season-modal
+
+div(*ngIf="service.status?.loading",
+    class="fixed w-full h-full top-0 left-0 z-50 flex justify-center items-center bg-black/20 backdrop-blur-md")
+    wiz-portal-season-loading-season(className="w-12 h-12 text-orange-500 animate-spin duration-700")
+
+//- 모바일 하단 탭바
+nav(class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-zinc-200 z-30")
+    div(class="grid", [class.grid-cols-4]="!isAdmin() && user", [class.grid-cols-3]="!user", [class.grid-cols-5]="isAdmin()")
+        a(href="/", class="flex flex-col items-center justify-center py-2 text-[11px]",
+          [class.text-amber-700]="currentUrl==='/'", [class.text-zinc-500]="currentUrl!=='/'")
+            i(class="fa-solid fa-house text-base")
+            span(class="mt-0.5") 메인
+        a(href="/liquor", class="flex flex-col items-center justify-center py-2 text-[11px]",
+          [class.text-amber-700]="isActive('/liquor')", [class.text-zinc-500]="!isActive('/liquor')")
+            i(class="fa-solid fa-wine-bottle text-base")
+            span(class="mt-0.5") 전통주
+        a(href="/news", class="flex flex-col items-center justify-center py-2 text-[11px]",
+          [class.text-amber-700]="isActive('/news')", [class.text-zinc-500]="!isActive('/news')")
+            i(class="fa-solid fa-newspaper text-base")
+            span(class="mt-0.5") 뉴스
+        a(*ngIf="user", href="/mypage", class="flex flex-col items-center justify-center py-2 text-[11px]",
+          [class.text-amber-700]="isActive('/mypage')", [class.text-zinc-500]="!isActive('/mypage')")
+            i(class="fa-solid fa-user text-base")
+            span(class="mt-0.5") 마이
+        a(*ngIf="isAdmin()", href="/admin", class="flex flex-col items-center justify-center py-2 text-[11px]",
+          [class.text-rose-600]="isActive('/admin')", [class.text-zinc-500]="!isActive('/admin')")
+            i(class="fa-solid fa-shield-halved text-base")
+            span(class="mt-0.5") 관리자

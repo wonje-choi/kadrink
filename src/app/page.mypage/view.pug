@@ -1,82 +1,151 @@
-nav(class="sticky top-0 z-20 bg-white shadow")
-    div(class="max-w-3xl px-2 sm:px-4 lg:px-8 py-3 lg:px-6")
-        div(class="flex items-center justify-between")
-            div(class="min-w-0 flex-1")
-                h1(class="flex text-lg font-semibold text-zinc-950 gap-x-3 items-center")
-                    svg(xmlns="http://www.w3.org/2000/svg", fill="none", viewBox="0 0 24 24", stroke-width="1.5", stroke="currentColor", class="size-6")
-                        path(stroke-linecap="round", stroke-linejoin="round", d="M17.982 18.725A7.488 7.488 0 0 0 12 15.75a7.488 7.488 0 0 0-5.982 2.975m11.963 0a9 9 0 1 0-11.963 0m11.963 0A8.966 8.966 0 0 1 12 21a8.966 8.966 0 0 1-5.982-2.275M15 9.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z")
-                    span 내 프로필
+div(class="w-full max-w-6xl mx-auto px-4 sm:px-6 py-6")
 
-ng-container(*ngIf="user")
-    div(class="max-w-3xl pt-8 px-8 pb-12 space-y-8")
-        //- Profile Section
-        div(class="bg-white rounded-xl border border-gray-200 overflow-hidden")
-            div(class="px-6 py-5 border-b border-gray-100")
-                h2(class="text-[15px] font-semibold text-gray-900") 개인정보
-                p(class="mt-1 text-[13px] text-gray-500") 기본 프로필 정보를 수정할 수 있습니다.
+    //- 헤더
+    div(class="flex items-center gap-3 mb-5")
+        div(class="size-12 rounded-full bg-gradient-to-br from-amber-400 to-rose-500 flex items-center justify-center text-white font-bold text-lg")
+            | {{ (user?.name || user?.email || '?').charAt(0).toUpperCase() }}
+        div(class="flex-1")
+            h1(class="text-lg font-bold text-zinc-900") {{ user?.name || '사용자' }}
+            p(class="text-[12px] text-zinc-500") {{ user?.email }}
+        span(*ngIf="user?.is_adult_verified",
+             class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold")
+            i(class="fa-solid fa-check-circle")
+            span 성인 인증 완료
+        span(*ngIf="!user?.is_adult_verified",
+             class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-amber-50 text-amber-700 text-[11px] font-semibold")
+            i(class="fa-solid fa-triangle-exclamation")
+            span 성인 인증 필요
 
-            div(class="px-6 py-6 space-y-5")
-                //- Avatar
-                div(class="flex items-center gap-x-4 pb-2")
-                    div(class="flex items-center justify-center w-14 h-14 rounded-full bg-indigo-100 text-indigo-600 text-xl font-bold")
-                        | {{user.name?.charAt(0) || '?'}}
-                    div
-                        p(class="text-[13px] font-medium text-gray-900") {{user.name}}
-                        p(class="text-[13px] text-gray-500") {{user.email}}
-                        span(class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium mt-1",
-                            [ngClass]="user.role === 'admin' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'")
-                            | {{user.role}}
+    //- 탭 네비게이션
+    div(class="border-b border-zinc-200 mb-5 overflow-x-auto")
+        div(class="flex gap-1 min-w-max")
+            button(*ngFor="let t of tabs",
+                   (click)="goTab(t.value)",
+                   class="px-3 py-2 text-[13px] flex items-center gap-1.5 border-b-2 transition",
+                   [class.border-amber-600]="tab===t.value",
+                   [class.text-amber-700]="tab===t.value",
+                   [class.font-semibold]="tab===t.value",
+                   [class.border-transparent]="tab!==t.value",
+                   [class.text-zinc-500]="tab!==t.value")
+                i(class="fa-solid", [class]="t.icon")
+                span {{ t.label }}
 
-                //- Email (readonly)
+    //- ========== 내 정보 ==========
+    section(*ngIf="tab==='info'", class="bg-white rounded-xl border border-zinc-100 p-5 max-w-xl space-y-3")
+        h2(class="text-[14px] font-bold text-zinc-900 mb-2") 개인정보
+        div
+            label(class="block text-[12px] font-semibold text-zinc-700 mb-1") 이메일
+            input(type="email", [value]="user?.email", disabled, class="w-full px-3 py-2 border border-zinc-200 rounded-md text-[13px] bg-zinc-50 text-zinc-500")
+        div
+            label(class="block text-[12px] font-semibold text-zinc-700 mb-1") 이름
+            input(type="text", [(ngModel)]="profileForm.name", class="w-full px-3 py-2 border border-zinc-200 rounded-md text-[13px]")
+        div
+            label(class="block text-[12px] font-semibold text-zinc-700 mb-1") 연락처
+            input(type="tel", [(ngModel)]="profileForm.mobile", placeholder="010-0000-0000",
+                  class="w-full px-3 py-2 border border-zinc-200 rounded-md text-[13px]")
+        div
+            label(class="block text-[12px] font-semibold text-zinc-700 mb-1") 배송지
+            input(type="text", [(ngModel)]="profileForm.address", placeholder="서울특별시 ...",
+                  class="w-full px-3 py-2 border border-zinc-200 rounded-md text-[13px]")
+        div(class="pt-2")
+            button(class="px-5 py-2 rounded-md bg-zinc-900 text-white text-[13px] font-semibold", (click)="saveProfile()") 저장
+        p(class="text-[11px] text-zinc-400 pt-2") ※ 본 화면의 변경 사항은 mock 사용자 정보에만 반영됩니다.
+
+    //- ========== 관심 상품 ==========
+    section(*ngIf="tab==='favorites'")
+        div(*ngIf="favorites.length===0", class="bg-white rounded-xl border border-zinc-100 p-10 text-center text-[13px] text-zinc-500")
+            i(class="fa-solid fa-heart text-zinc-200 text-3xl mb-2 block")
+            | 관심 등록한 상품이 없습니다.
+        div(class="grid grid-cols-2 md:grid-cols-4 gap-3")
+            div(*ngFor="let l of favorites",
+                (click)="goLiquor(l.id)",
+                class="cursor-pointer bg-white rounded-xl border border-zinc-100 hover:border-amber-300 p-3")
+                div(class="aspect-[4/3] bg-gradient-to-br from-amber-100 to-rose-100 rounded-md mb-2 flex items-center justify-center")
+                    i(class="fa-solid fa-wine-bottle text-amber-700/40 text-3xl")
+                p(class="text-[13px] font-semibold truncate") {{ l.name }}
+                p(class="text-[11px] text-zinc-500 truncate") {{ l.brewery_name }}
+                p(class="text-[12px] font-bold text-amber-700 mt-1") {{ formatPrice(l.price) }}
+
+    //- ========== 최근 본 상품 ==========
+    section(*ngIf="tab==='recent'")
+        div(*ngIf="recents.length===0", class="bg-white rounded-xl border border-zinc-100 p-10 text-center text-[13px] text-zinc-500")
+            i(class="fa-solid fa-clock-rotate-left text-zinc-200 text-3xl mb-2 block")
+            | 최근 본 상품이 없습니다.
+        div(class="grid grid-cols-2 md:grid-cols-4 gap-3")
+            div(*ngFor="let l of recents",
+                (click)="goLiquor(l.id)",
+                class="cursor-pointer bg-white rounded-xl border border-zinc-100 hover:border-amber-300 p-3")
+                div(class="aspect-[4/3] bg-gradient-to-br from-emerald-100 to-amber-100 rounded-md mb-2 flex items-center justify-center")
+                    i(class="fa-solid fa-wine-bottle text-emerald-700/40 text-3xl")
+                p(class="text-[13px] font-semibold truncate") {{ l.name }}
+                p(class="text-[11px] text-zinc-500 truncate") {{ l.brewery_name }}
+                p(class="text-[12px] font-bold text-amber-700 mt-1") {{ formatPrice(l.price) }}
+
+    //- ========== 주문 내역 ==========
+    section(*ngIf="tab==='orders'", class="bg-white rounded-xl border border-zinc-100")
+        div(*ngIf="orders.length===0", class="p-10 text-center text-[13px] text-zinc-500")
+            i(class="fa-solid fa-receipt text-zinc-200 text-3xl mb-2 block")
+            | 주문 내역이 없습니다.
+        table(*ngIf="orders.length", class="w-full text-[12px]")
+            thead(class="border-b border-zinc-100 text-zinc-500")
+                tr
+                    th(class="text-left px-4 py-2") 주문일시
+                    th(class="text-left px-4 py-2") 상품
+                    th(class="text-right px-4 py-2") 수량
+                    th(class="text-right px-4 py-2") 금액
+                    th(class="text-center px-4 py-2") 상태
+            tbody
+                tr(*ngFor="let o of orders", class="border-b border-zinc-50 hover:bg-zinc-50 cursor-pointer", (click)="goLiquor(o.liquor_id)")
+                    td(class="px-4 py-2 text-zinc-500") {{ o.created }}
+                    td(class="px-4 py-2")
+                        p(class="font-semibold text-zinc-900") {{ o.liquor_name }}
+                        p(class="text-[11px] text-zinc-500") {{ o.brewery_name }}
+                    td(class="px-4 py-2 text-right") {{ o.quantity }}
+                    td(class="px-4 py-2 text-right text-amber-700 font-semibold") {{ formatPrice(o.total) }}
+                    td(class="px-4 py-2 text-center")
+                        span(class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700") {{ o.status }}
+        div(*ngIf="orders.length", class="px-4 py-3 text-[11px] text-zinc-400 border-t border-zinc-100")
+            i(class="fa-solid fa-flask mr-1")
+            | 주문 내역은 모의 데이터이며 실제 결제·배송과 무관합니다.
+
+    //- ========== 취향/추천 ==========
+    section(*ngIf="tab==='preferences'", class="space-y-5")
+        div(class="bg-white rounded-xl border border-zinc-100 p-5 space-y-3")
+            h2(class="text-[14px] font-bold text-zinc-900") 내 취향 설정
+            div(class="grid grid-cols-1 sm:grid-cols-2 gap-3")
                 div
-                    label(class="block text-[13px] font-medium text-gray-700 mb-1") 이메일
-                    input(type="email", [value]="user.email", disabled, class="block w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-[13px] text-gray-500")
-
-                //- Name
+                    label(class="block text-[12px] font-semibold text-zinc-700 mb-1") 선호 도수
+                    select([(ngModel)]="prefs.abv", class="w-full px-2 py-1.5 border border-zinc-200 rounded-md text-[13px] bg-white")
+                        option(value="") 선택 안 함
+                        option(*ngFor="let a of abvs", [value]="a.value") {{ a.label }}
                 div
-                    label(class="block text-[13px] font-medium text-gray-700 mb-1") 이름
-                    input(type="text", [(ngModel)]="user.name", class="block w-full rounded-lg border border-gray-300 px-3 py-2 text-[13px] text-gray-900 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none")
-
-                //- Mobile
+                    label(class="block text-[12px] font-semibold text-zinc-700 mb-1") 선호 맛
+                    select([(ngModel)]="prefs.taste", class="w-full px-2 py-1.5 border border-zinc-200 rounded-md text-[13px] bg-white")
+                        option(value="") 선택 안 함
+                        option(*ngFor="let t of tastes", [value]="t.value") {{ t.label }}
                 div
-                    label(class="block text-[13px] font-medium text-gray-700 mb-1") 연락처
-                    input(type="text", [(ngModel)]="user.mobile", placeholder="010-0000-0000", class="block w-full rounded-lg border border-gray-300 px-3 py-2 text-[13px] text-gray-900 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none")
-
-            div(class="px-6 py-4 bg-gray-50 border-t border-gray-100 flex justify-end")
-                button(
-                    (click)="updateProfile()",
-                    [disabled]="saving",
-                    class="inline-flex items-center rounded-lg bg-indigo-600 px-4 py-2 text-[13px] font-semibold text-white shadow-sm hover:bg-indigo-500 disabled:opacity-50")
-                    svg(class="animate-spin size-4 mr-2", viewBox="0 0 24 24", *ngIf="saving")
-                        circle(class="opacity-25", cx="12", cy="12", r="10", stroke="currentColor", stroke-width="4")
-                        path(class="opacity-75", fill="currentColor", d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z")
-                    | 저장
-
-        //- Password Section
-        div(class="bg-white rounded-xl border border-gray-200 overflow-hidden")
-            div(class="px-6 py-5 border-b border-gray-100")
-                h2(class="text-[15px] font-semibold text-gray-900") 비밀번호 변경
-                p(class="mt-1 text-[13px] text-gray-500") 보안을 위해 주기적으로 비밀번호를 변경해주세요.
-
-            div(class="px-6 py-6 space-y-5")
+                    label(class="block text-[12px] font-semibold text-zinc-700 mb-1") 선호 주종
+                    select([(ngModel)]="prefs.category", class="w-full px-2 py-1.5 border border-zinc-200 rounded-md text-[13px] bg-white")
+                        option(value="") 선택 안 함
+                        option(*ngFor="let c of categories", [value]="c") {{ c }}
                 div
-                    label(class="block text-[13px] font-medium text-gray-700 mb-1") 현재 비밀번호
-                    input(type="password", [(ngModel)]="passwordForm.current_password", placeholder="현재 비밀번호 입력", class="block w-full rounded-lg border border-gray-300 px-3 py-2 text-[13px] text-gray-900 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none")
+                    label(class="block text-[12px] font-semibold text-zinc-700 mb-1") 선호 지역
+                    select([(ngModel)]="prefs.region", class="w-full px-2 py-1.5 border border-zinc-200 rounded-md text-[13px] bg-white")
+                        option(value="") 선택 안 함
+                        option(*ngFor="let r of regions", [value]="r") {{ r }}
+            button(class="px-5 py-2 rounded-md bg-zinc-900 text-white text-[13px] font-semibold", (click)="savePreferences()") 저장하고 추천 받기
 
-                div
-                    label(class="block text-[13px] font-medium text-gray-700 mb-1") 새 비밀번호
-                    input(type="password", [(ngModel)]="passwordForm.new_password", placeholder="8자 이상 입력", class="block w-full rounded-lg border border-gray-300 px-3 py-2 text-[13px] text-gray-900 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none")
-
-                div
-                    label(class="block text-[13px] font-medium text-gray-700 mb-1") 새 비밀번호 확인
-                    input(type="password", [(ngModel)]="passwordForm.confirm_password", placeholder="새 비밀번호 다시 입력", class="block w-full rounded-lg border border-gray-300 px-3 py-2 text-[13px] text-gray-900 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none")
-
-            div(class="px-6 py-4 bg-gray-50 border-t border-gray-100 flex justify-end")
-                button(
-                    (click)="changePassword()",
-                    [disabled]="changingPassword",
-                    class="inline-flex items-center rounded-lg bg-red-600 px-4 py-2 text-[13px] font-semibold text-white shadow-sm hover:bg-red-500 disabled:opacity-50")
-                    svg(class="animate-spin size-4 mr-2", viewBox="0 0 24 24", *ngIf="changingPassword")
-                        circle(class="opacity-25", cx="12", cy="12", r="10", stroke="currentColor", stroke-width="4")
-                        path(class="opacity-75", fill="currentColor", d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z")
-                    | 비밀번호 변경
+        div(class="bg-white rounded-xl border border-zinc-100 p-5")
+            div(class="flex items-end justify-between mb-3")
+                h2(class="text-[14px] font-bold text-zinc-900") 추천 상품
+                span(class="text-[11px] text-amber-700") {{ recommendReason }}
+            div(*ngIf="recommendItems.length===0", class="text-center py-6 text-[12px] text-zinc-400") 추천할 상품이 없습니다. 취향을 설정해 보세요.
+            div(class="grid grid-cols-2 md:grid-cols-4 gap-3")
+                div(*ngFor="let l of recommendItems",
+                    (click)="goLiquor(l.id)",
+                    class="cursor-pointer bg-white rounded-xl border border-zinc-100 hover:border-amber-300 p-3")
+                    div(class="aspect-[4/3] bg-gradient-to-br from-amber-100 to-emerald-100 rounded-md mb-2 flex items-center justify-center")
+                        i(class="fa-solid fa-wine-bottle text-amber-700/40 text-3xl")
+                    p(class="text-[13px] font-semibold truncate") {{ l.name }}
+                    p(class="text-[11px] text-zinc-500 truncate") {{ l.brewery_name }} · {{ l.region }}
+                    p(class="text-[12px] font-bold text-amber-700 mt-1") {{ formatPrice(l.price) }}

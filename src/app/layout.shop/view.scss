@@ -1,0 +1,14 @@
+:host {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: #fafaf9;
+}
+
+.brand-logo {
+    background: linear-gradient(135deg, #b45309, #ea580c);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-weight: 800;
+}

@@ -1,0 +1,21 @@
+{
+    "mode": "page",
+    "id": "page.brewery",
+    "title": "/brewery",
+    "namespace": "brewery",
+    "viewuri": "/brewery",
+    "layout": "layout.shop",
+    "category": "shop",
+    "controller": "base",
+    "ng.build": {
+        "id": "page.brewery",
+        "name": "PageBreweryComponent",
+        "path": "./page.brewery/page.brewery.component"
+    },
+    "ng": {
+        "selector": "wiz-page-brewery",
+        "inputs": [],
+        "outputs": []
+    },
+    "template": "wiz-page-brewery()"
+}

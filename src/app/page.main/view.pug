@@ -1,0 +1,142 @@
+div(class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-10")
+
+    //- ========== Hero / 배송 가능 배너 ==========
+    section(class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-amber-500 via-orange-500 to-rose-500 text-white px-6 py-10 sm:px-10 sm:py-14 shadow-lg")
+        div(class="relative z-10 max-w-2xl")
+            div(class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/20 text-[11px] font-semibold mb-3")
+                i(class="fa-solid fa-truck-fast")
+                span 택배 가능 전통주 큐레이션
+            h2(class="text-2xl sm:text-3xl font-extrabold leading-tight mb-2")
+                | 우리 술, 집까지 안전하게.
+            p(class="text-[14px] text-white/90 mb-4 leading-relaxed")
+                | 「전통주 등의 산업진흥에 관한 법률」상 통신판매 가능한
+                strong(class="font-bold")  민속주·지역특산주
+                |  중심으로 큐레이션된 우리 술을 만나보세요.
+            div(class="flex flex-wrap gap-2")
+                a(href="/liquor?delivery=1",
+                  class="inline-flex items-center gap-1 px-4 py-2 rounded-md bg-white text-amber-700 text-[13px] font-semibold hover:bg-amber-50")
+                    i(class="fa-solid fa-wine-bottle")
+                    span 택배 가능 전통주 보기
+                a(href="/news",
+                  class="inline-flex items-center gap-1 px-4 py-2 rounded-md bg-white/10 text-white text-[13px] hover:bg-white/20")
+                    i(class="fa-solid fa-newspaper")
+                    span 우리술 뉴스
+            p(class="mt-4 text-[11px] text-white/80")
+                i(class="fa-solid fa-flask mr-1")
+                | {{ mockNotice }}
+
+    //- ========== 인기 전통주 ==========
+    section
+        div(class="flex items-end justify-between mb-3")
+            div
+                h3(class="text-[15px] sm:text-base font-bold text-zinc-900") 인기 전통주
+                p(class="text-[12px] text-zinc-500 mt-0.5") 판매·관심·조회 기반 종합 인기 랭킹
+            a(href="/liquor", class="text-[12px] text-amber-700 hover:underline") 전체 보기 →
+
+        //- 카테고리 필터
+        div(class="flex flex-wrap gap-1.5 mb-4")
+            button(*ngFor="let c of categories",
+                   (click)="pickCategory(c)",
+                   class="px-3 py-1.5 rounded-full text-[12px] border transition",
+                   [class.bg-amber-600]="activeCategory===c",
+                   [class.text-white]="activeCategory===c",
+                   [class.border-amber-600]="activeCategory===c",
+                   [class.bg-white]="activeCategory!==c",
+                   [class.text-zinc-600]="activeCategory!==c",
+                   [class.border-zinc-200]="activeCategory!==c") {{ c }}
+
+        div(class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3")
+            div(*ngFor="let l of popular; let i = index",
+                (click)="goLiquor(l.id)",
+                class="cursor-pointer bg-white rounded-xl border border-zinc-100 hover:border-amber-300 hover:shadow transition p-3")
+                div(class="product-card-image relative aspect-[4/3] bg-gradient-to-br from-amber-100 to-rose-100 rounded-md mb-2 flex items-center justify-center overflow-hidden")
+                    img(*ngIf="liquorImage(l)",
+                        [src]="liquorImage(l)",
+                        [alt]="l.name",
+                        loading="lazy",
+                        (error)="markLiquorImageFailed(l)")
+                    span(class="absolute top-1.5 left-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-900 text-white") No.{{ i+1 }}
+                    i(*ngIf="!liquorImage(l)", class="fa-solid fa-wine-bottle text-amber-700/40 text-3xl")
+                div(class="flex flex-wrap gap-1 mb-1")
+                    span(class="text-[10px] px-1.5 py-0.5 rounded", [class]="legal(l).bg + ' ' + legal(l).text") {{ legal(l).label }}
+                    span(class="text-[10px] px-1.5 py-0.5 rounded", [class]="delivery(l).bg + ' ' + delivery(l).text") {{ delivery(l).label }}
+                p(class="text-[13px] font-semibold text-zinc-900 truncate") {{ l.name }}
+                p(class="text-[11px] text-zinc-500") {{ l.brewery_name }} · {{ l.region }}
+                div(class="flex items-center justify-between mt-1.5")
+                    span(class="text-[12px] font-bold text-amber-700") {{ formatPrice(l.price) }}
+                    span(class="text-[10px] text-zinc-500")
+                        i(class="fa-solid fa-star text-amber-400 mr-0.5")
+                        | {{ l.rating_avg || '-' }}
+
+        div(*ngIf="loaded && popular.length===0", class="text-center py-10 text-zinc-400 text-[13px]") 표시할 인기 상품이 없습니다.
+
+    //- ========== 신제품/최신 ==========
+    section(*ngIf="latest && latest.length")
+        div(class="flex items-end justify-between mb-3")
+            h3(class="text-[15px] font-bold text-zinc-900") 신상품
+            a(href="/liquor?sort=latest", class="text-[12px] text-amber-700 hover:underline") 더보기 →
+        div(class="grid grid-cols-2 md:grid-cols-4 gap-3")
+            div(*ngFor="let l of latest",
+                (click)="goLiquor(l.id)",
+                class="cursor-pointer bg-white rounded-xl border border-zinc-100 hover:border-amber-300 hover:shadow transition p-3")
+                div(class="product-card-image aspect-[4/3] bg-gradient-to-br from-emerald-100 to-amber-100 rounded-md mb-2 flex items-center justify-center overflow-hidden")
+                    img(*ngIf="liquorImage(l)",
+                        [src]="liquorImage(l)",
+                        [alt]="l.name",
+                        loading="lazy",
+                        (error)="markLiquorImageFailed(l)")
+                    i(*ngIf="!liquorImage(l)", class="fa-solid fa-wine-bottle text-emerald-700/40 text-3xl")
+                p(class="text-[13px] font-semibold truncate") {{ l.name }}
+                p(class="text-[11px] text-zinc-500 truncate") {{ l.brewery_name }} · {{ l.category }}
+                p(class="text-[12px] font-bold text-amber-700 mt-1") {{ formatPrice(l.price) }}
+
+    //- ========== 뉴스 ==========
+    section
+        div(class="flex items-end justify-between mb-3")
+            div
+                h3(class="text-[15px] font-bold text-zinc-900") 우리술 뉴스
+                p(class="text-[12px] text-zinc-500 mt-0.5") 신상품·양조장·정책·축제·수상 소식
+            a(href="/news", class="text-[12px] text-amber-700 hover:underline") 전체 →
+        div(class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3")
+            a(*ngFor="let n of news", [href]="n.url", target="_blank", rel="noopener",
+              class="news-card block bg-white rounded-xl border border-zinc-100 hover:border-amber-300 hover:shadow transition overflow-hidden")
+                div(class="news-card-media")
+                    img(*ngIf="newsImage(n)",
+                        [src]="newsImage(n)",
+                        [alt]="newsVisualLabel(n)",
+                        loading="lazy",
+                        (error)="markNewsImageFailed(n)")
+                    div(*ngIf="!newsImage(n)", class="news-visual", [ngClass]="newsVisualClass(n)")
+                        i([class]="newsIcon(n)")
+                        span {{ newsVisualLabel(n) }}
+                        small(*ngIf="n.visual_subtitle") {{ n.visual_subtitle }}
+                div(class="p-4")
+                    div(class="flex items-center gap-2 mb-2")
+                        span(class="text-[10px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-700") {{ n.type }}
+                        span(class="text-[10px] text-zinc-400 truncate") {{ n.source }}
+                    p(class="text-[13px] font-semibold text-zinc-900 leading-snug line-clamp-2") {{ n.title }}
+                    p(class="text-[11px] text-zinc-500 mt-1.5 line-clamp-2") {{ n.summary }}
+                    p(class="text-[10px] text-zinc-400 mt-2")
+                        i(class="fa-solid fa-up-right-from-square mr-1")
+                        | 외부 출처로 이동
+
+    //- ========== 양조장 추천 ==========
+    section
+        div(class="flex items-end justify-between mb-3")
+            div
+                h3(class="text-[15px] font-bold text-zinc-900") 추천 양조장
+                p(class="text-[12px] text-zinc-500 mt-0.5") 우리 지역의 우리 술을 빚는 명가들
+            a(href="/brewery", class="text-[12px] text-amber-700 hover:underline") 전체 →
+        div(class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3")
+            div(*ngFor="let b of breweries",
+                (click)="goBrewery(b.id)",
+                class="cursor-pointer bg-white rounded-xl border border-zinc-100 hover:border-amber-300 hover:shadow transition overflow-hidden")
+                div(class="aspect-[16/9] bg-gradient-to-br from-rose-200 to-amber-200 flex items-center justify-center")
+                    i(class="fa-solid fa-warehouse text-rose-700/40 text-4xl")
+                div(class="p-3")
+                    div(class="flex items-center gap-1.5 mb-1")
+                        span(class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700") {{ b.region }}
+                        span(*ngIf="b.featured", class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800") 추천
+                    p(class="text-[13px] font-semibold text-zinc-900 truncate") {{ b.name }}
+                    p(class="text-[11px] text-zinc-500 line-clamp-2 mt-1") {{ b.description }}
+                    p(class="text-[10px] text-zinc-400 mt-2 line-clamp-1") 대표: {{ b.main_products }}

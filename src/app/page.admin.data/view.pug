@@ -1,0 +1,62 @@
+div(class="w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6")
+
+    div(class="flex items-center justify-between")
+        h1(class="text-lg font-bold text-zinc-900")
+            i(class="fa-solid fa-database size-6 mr-2 text-amber-700")
+            | 데이터 수집 관리
+        button(class="px-3 py-1.5 rounded-md bg-amber-600 text-white text-[12px] disabled:opacity-50",
+               [disabled]="busy",
+               (click)="runCrawl()")
+            i(class="fa-solid fa-rotate mr-1", [class.fa-spin]="busy")
+            span(*ngIf="!busy") 한국 양조장 뉴스 업데이트
+            span(*ngIf="busy") 수집 중
+
+    div(class="grid grid-cols-1 sm:grid-cols-3 gap-3")
+        div(class="bg-white border border-zinc-100 rounded-xl p-4")
+            p(class="text-[11px] text-zinc-500") 누적 수집 뉴스
+            p(class="text-2xl font-bold text-zinc-900 mt-1") {{ totalNews }}
+        div(class="bg-white border border-zinc-100 rounded-xl p-4")
+            p(class="text-[11px] text-zinc-500") 실행 로그
+            p(class="text-2xl font-bold text-zinc-900 mt-1") {{ rows.length }}
+        div(class="bg-white border border-emerald-200 rounded-xl p-4")
+            p(class="text-[11px] text-emerald-600") 최근 상태
+            p(class="text-2xl font-bold text-emerald-700 mt-1") {{ rows[0]?.status || '-' }}
+
+    //- 크롤링 정책 안내
+    div(class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-[12px] text-amber-900 leading-relaxed")
+        h2(class="font-bold mb-2")
+            i(class="fa-solid fa-shield-halved mr-1")
+            | 외부 데이터 수집 정책 (필수 준수)
+        ul(class="list-disc pl-5 space-y-1")
+            li 모든 외부 사이트의 robots.txt 및 이용약관을 사전 확인한다.
+            li 본문 전문(全文) 저장은 저작권 침해 우려가 있어 금지한다. 제목/요약/링크/출처/발행일/대표 이미지 URL만 저장한다.
+            li 출처와 원문 링크를 항상 사용자에게 표시한다.
+            li 동일 사이트에 대해 과도한 요청을 보내지 않는다(rate limit).
+            li User-Agent에 서비스명/연락 가능한 이메일을 명시한다.
+            li 개인 식별 정보(이메일/전화 등)는 수집·저장하지 않는다.
+            li 저작권자/사이트 운영자가 삭제 요청 시 24시간 이내 처리한다.
+            li 현재 구현은 Google News RSS 및 기사 메타 태그의 제목·요약·출처·링크·발행일·대표 이미지 URL만 저장한다.
+
+    //- 로그 테이블
+    div(class="bg-white border border-zinc-100 rounded-xl overflow-x-auto")
+        table(class="w-full text-[12px]")
+            thead(class="border-b border-zinc-100 text-zinc-500 text-left")
+                tr
+                    th(class="px-3 py-2") 실행시간
+                    th(class="px-3 py-2") 출처
+                    th(class="px-3 py-2") 유형
+                    th(class="px-3 py-2 text-center") 상태
+                    th(class="px-3 py-2 text-right") 수집수
+                    th(class="px-3 py-2") 메시지
+            tbody
+                tr(*ngFor="let r of rows", class="border-b border-zinc-50")
+                    td(class="px-3 py-2 text-zinc-500") {{ r.executed_at }}
+                    td(class="px-3 py-2 font-semibold") {{ r.source }}
+                    td(class="px-3 py-2 text-zinc-600") {{ r.type }}
+                    td(class="px-3 py-2 text-center")
+                        span(*ngIf="r.status==='success'", class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700") 성공
+                        span(*ngIf="r.status!=='success'", class="text-[10px] px-1.5 py-0.5 rounded bg-rose-100 text-rose-700") {{ r.status }}
+                    td(class="px-3 py-2 text-right") {{ r.items_count }}
+                    td(class="px-3 py-2 text-zinc-600") {{ r.message }}
+                tr(*ngIf="rows.length===0")
+                    td(colspan="6", class="text-center py-10 text-zinc-400") 수집 로그가 없습니다. 뉴스 업데이트를 실행해보세요.

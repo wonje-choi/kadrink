@@ -1,0 +1,46 @@
+div(class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6")
+    h1(class="text-lg font-bold text-zinc-900 mb-4")
+        i(class="fa-solid fa-users size-6 mr-2 text-amber-700")
+        | 고객 관리
+
+    div(class="bg-white border border-zinc-100 rounded-xl p-3 mb-4 flex flex-wrap items-center gap-2")
+        input(type="text", [(ngModel)]="filter.text", placeholder="이름 검색",
+              (keyup.enter)="load()",
+              class="flex-1 min-w-[180px] px-3 py-1.5 border border-zinc-200 rounded text-[13px]")
+        select([(ngModel)]="filter.role", class="px-2 py-1.5 border border-zinc-200 rounded text-[13px] bg-white")
+            option(value="") 전체 권한
+            option(value="user") 일반
+            option(value="admin") 관리자
+        button(class="px-3 py-1.5 rounded bg-zinc-900 text-white text-[12px]", (click)="load()") 검색
+        span(class="ml-auto text-[12px] text-zinc-500") 총 {{ total }}명
+
+    div(class="bg-white border border-zinc-100 rounded-xl overflow-x-auto")
+        table(class="w-full text-[12px]")
+            thead(class="border-b border-zinc-100 text-zinc-500 text-left")
+                tr
+                    th(class="px-3 py-2") 이름
+                    th(class="px-3 py-2") 이메일
+                    th(class="px-3 py-2") 권한
+                    th(class="px-3 py-2 text-center") 성인인증
+                    th(class="px-3 py-2 text-right") 관심
+                    th(class="px-3 py-2 text-right") 주문
+                    th(class="px-3 py-2") 가입일
+            tbody
+                tr(*ngFor="let r of rows", class="border-b border-zinc-50 hover:bg-zinc-50")
+                    td(class="px-3 py-2 font-semibold") {{ r.name }}
+                    td(class="px-3 py-2 text-zinc-600") {{ r.email }}
+                    td(class="px-3 py-2")
+                        span(*ngIf="r.role==='admin'", class="text-[10px] px-1.5 py-0.5 rounded bg-rose-100 text-rose-700") 관리자
+                        span(*ngIf="r.role!=='admin'", class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-700") 일반
+                    td(class="px-3 py-2 text-center")
+                        i(*ngIf="r.is_adult_verified", class="fa-solid fa-check-circle text-emerald-600")
+                        i(*ngIf="!r.is_adult_verified", class="fa-solid fa-circle-xmark text-zinc-300")
+                    td(class="px-3 py-2 text-right") {{ r.favorite_count }}
+                    td(class="px-3 py-2 text-right") {{ r.order_count }}
+                    td(class="px-3 py-2 text-zinc-500") {{ r.created }}
+                tr(*ngIf="rows.length===0")
+                    td(colspan="7", class="text-center py-10 text-zinc-400") 사용자가 없습니다.
+
+    div(class="mt-4 bg-zinc-50 border border-zinc-200 rounded-lg p-3 text-[11px] text-zinc-600")
+        i(class="fa-solid fa-shield-halved mr-1")
+        | 사용자 개인정보는 관리자 권한에서만 열람 가능하며, 본 화면은 mock 데이터입니다. 운영 시 KISA 개인정보 보호 가이드에 따라 접근 로그를 별도 보관해야 합니다.

@@ -1,0 +1,21 @@
+{
+    "mode": "page",
+    "id": "page.news",
+    "title": "/news",
+    "namespace": "news",
+    "viewuri": "/news",
+    "layout": "layout.shop",
+    "category": "shop",
+    "controller": "base",
+    "ng.build": {
+        "id": "page.news",
+        "name": "PageNewsComponent",
+        "path": "./page.news/page.news.component"
+    },
+    "ng": {
+        "selector": "wiz-page-news",
+        "inputs": [],
+        "outputs": []
+    },
+    "template": "wiz-page-news()"
+}

@@ -1,0 +1,21 @@
+{
+    "mode": "page",
+    "id": "page.admin.liquor",
+    "title": "/admin/liquor",
+    "namespace": "admin.liquor",
+    "viewuri": "/admin/liquor",
+    "layout": "layout.shop",
+    "category": "admin",
+    "controller": "admin",
+    "ng.build": {
+        "id": "page.admin.liquor",
+        "name": "PageAdminLiquorComponent",
+        "path": "./page.admin.liquor/page.admin.liquor.component"
+    },
+    "ng": {
+        "selector": "wiz-page-admin-liquor",
+        "inputs": [],
+        "outputs": []
+    },
+    "template": "wiz-page-admin-liquor()"
+}

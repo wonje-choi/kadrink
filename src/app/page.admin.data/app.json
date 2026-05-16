@@ -1,0 +1,21 @@
+{
+    "mode": "page",
+    "id": "page.admin.data",
+    "title": "/admin/data",
+    "namespace": "admin.data",
+    "viewuri": "/admin/data",
+    "layout": "layout.shop",
+    "category": "admin",
+    "controller": "admin",
+    "ng.build": {
+        "id": "page.admin.data",
+        "name": "PageAdminDataComponent",
+        "path": "./page.admin.data/page.admin.data.component"
+    },
+    "ng": {
+        "selector": "wiz-page-admin-data",
+        "inputs": [],
+        "outputs": []
+    },
+    "template": "wiz-page-admin-data()"
+}

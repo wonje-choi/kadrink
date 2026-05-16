@@ -19,6 +19,7 @@ export class Service {
 
     public auth: Auth;
     public modal: Modal;
+    public alert: Modal;
     public event: Event;
     public lang: Lang;
     public status: Status;
@@ -41,6 +42,7 @@ export class Service {
 
             this.auth = new Auth(this);
             this.modal = new Modal(this);
+            this.alert = this.modal;
             this.status = new Status(this);
             this.event = new Event(this);
 

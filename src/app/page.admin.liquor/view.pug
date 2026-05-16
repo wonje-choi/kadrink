@@ -1,0 +1,251 @@
+div(class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6")
+
+    div(class="flex items-center justify-between mb-4")
+        h1(class="text-lg font-bold text-zinc-900")
+            i(class="fa-solid fa-wine-bottle size-6 mr-2 text-amber-700")
+            | 상품 관리
+        div(class="flex items-center gap-2")
+            button(class="px-3 py-1.5 rounded-md border border-emerald-200 bg-emerald-50 text-emerald-700 text-[12px] disabled:opacity-50",
+                   [disabled]="imageBusy",
+                   (click)="crawlImages(false)")
+                i(class="fa-solid fa-image mr-1", [class.fa-spin]="imageBusy")
+                | 합법 이미지 수집
+            button(class="px-3 py-1.5 rounded-md border border-zinc-200 bg-white text-zinc-700 text-[12px] disabled:opacity-50",
+                   [disabled]="officialBusy",
+                   (click)="findOfficialImageCandidates()")
+                i(class="fa-solid fa-magnifying-glass mr-1", [class.fa-spin]="officialBusy")
+                | 공식 이미지 후보
+            button(class="px-3 py-1.5 rounded-md bg-amber-600 text-white text-[12px]", (click)="openCreate()")
+                i(class="fa-solid fa-plus mr-1")
+                | 새 상품 등록
+
+    //- 필터
+    div(class="bg-white border border-zinc-100 rounded-xl p-3 mb-4 flex flex-wrap items-center gap-2")
+        input(type="text", [(ngModel)]="filter.text", placeholder="상품명/지역 검색",
+              (keyup.enter)="onSearch()",
+              class="flex-1 min-w-[180px] px-3 py-1.5 border border-zinc-200 rounded text-[13px]")
+        select([(ngModel)]="filter.category", class="px-2 py-1.5 border border-zinc-200 rounded text-[13px] bg-white")
+            option(value="") 전체 주종
+            option(*ngFor="let c of categories", [value]="c") {{ c }}
+        select([(ngModel)]="filter.status", class="px-2 py-1.5 border border-zinc-200 rounded text-[13px] bg-white")
+            option(*ngFor="let s of statuses", [value]="s.value") {{ s.label }}
+        button(class="px-3 py-1.5 rounded bg-zinc-900 text-white text-[12px]", (click)="onSearch()") 검색
+        span(class="ml-auto text-[12px] text-zinc-500") 총 {{ total }}건
+
+    div(class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 mb-4 text-[11px] text-emerald-900 leading-relaxed")
+        p
+            i(class="fa-solid fa-shield-halved mr-1")
+            | 자동 적용은 판매 승인 상품에 한해 Wikimedia Commons의 CC0/퍼블릭 도메인 이미지만 사용합니다.
+        p(class="mt-1") 양조장 홈페이지/판매페이지 이미지는 저작권자 허락이 필요할 수 있어 후보만 수집하며, 권리 확인 전에는 자동 저장하지 않습니다.
+
+    //- 목록
+    div(class="bg-white border border-zinc-100 rounded-xl overflow-x-auto")
+        table(class="w-full text-[12px]")
+            thead(class="border-b border-zinc-100 text-zinc-500 text-left")
+                tr
+                    th(class="px-3 py-2") 이미지
+                    th(class="px-3 py-2") 이름
+                    th(class="px-3 py-2") 양조장
+                    th(class="px-3 py-2") 주종
+                    th(class="px-3 py-2") 법적 분류
+                    th(class="px-3 py-2 text-right") 도수
+                    th(class="px-3 py-2 text-right") 가격
+                    th(class="px-3 py-2 text-center") 택배
+                    th(class="px-3 py-2 text-center") 상태
+                    th(class="px-3 py-2 text-center") 작업
+            tbody
+                tr(*ngFor="let r of rows; trackBy: trackById", class="border-b border-zinc-50 hover:bg-zinc-50")
+                    td(class="px-3 py-2")
+                        div(class="admin-liquor-thumb", [title]="imageCredit(r)")
+                            img(*ngIf="imageUrl(r)",
+                                [src]="imageUrl(r)",
+                                [alt]="r.name",
+                                loading="lazy",
+                                (error)="markImageFailed(r)")
+                            i(*ngIf="!imageUrl(r)", class="fa-solid fa-wine-bottle")
+                    td(class="px-3 py-2 font-semibold text-zinc-900") {{ r.name }}
+                    td(class="px-3 py-2 text-zinc-600") {{ r.brewery_name }}
+                    td(class="px-3 py-2 text-zinc-600") {{ r.category }}
+                    td(class="px-3 py-2 text-zinc-600") {{ r.legal_category }}
+                    td(class="px-3 py-2 text-right") {{ r.abv }}%
+                    td(class="px-3 py-2 text-right text-amber-700 font-semibold") {{ formatPrice(r.price) }}
+                    td(class="px-3 py-2 text-center")
+                        i(*ngIf="r.delivery_available", class="fa-solid fa-truck text-emerald-600")
+                        i(*ngIf="!r.delivery_available", class="fa-solid fa-ban text-zinc-300")
+                    td(class="px-3 py-2 text-center")
+                        span(class="text-[10px] px-1.5 py-0.5 rounded", [class]="statusColor(r.sale_approval_status)") {{ statusLabel(r.sale_approval_status) }}
+                    td(class="px-3 py-2 text-center")
+                        div(class="inline-flex gap-1")
+                            button(class="px-2 py-0.5 text-[10px] rounded bg-emerald-50 text-emerald-700", (click)="setStatus(r,'approved')") 승인
+                            button(class="px-2 py-0.5 text-[10px] rounded bg-amber-50 text-amber-700", (click)="setStatus(r,'pending')") 대기
+                            button(class="px-2 py-0.5 text-[10px] rounded bg-rose-50 text-rose-700", (click)="setStatus(r,'rejected')") 거부
+                            button(class="px-2 py-0.5 text-[10px] rounded bg-zinc-100 text-zinc-700 disabled:opacity-50",
+                                   [disabled]="editBusy",
+                                   (click)="openEdit(r)")
+                                i(*ngIf="editingId===r.id", class="fa-solid fa-spinner fa-spin mr-1")
+                                | 수정
+                            button(class="px-2 py-0.5 text-[10px] rounded bg-zinc-100 text-rose-600", (click)="remove(r)") 삭제
+                tr(*ngIf="rows.length===0")
+                    td(colspan="10", class="text-center py-10 text-zinc-400") 검색 결과가 없습니다.
+
+    //- 공식 홈페이지 이미지 후보 모달
+    div(*ngIf="showCandidates", class="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4")
+        div(class="bg-white rounded-xl w-full max-w-5xl max-h-[90vh] overflow-y-auto")
+            div(class="flex items-center justify-between px-5 py-3 border-b border-zinc-100 sticky top-0 bg-white z-10")
+                div
+                    h2(class="text-[14px] font-bold") 공식 홈페이지 이미지 후보
+                    p(class="text-[11px] text-zinc-500 mt-0.5") {{ officialCandidateNotice }}
+                button(class="text-zinc-400 hover:text-zinc-700", (click)="closeCandidates()")
+                    i(class="fa-solid fa-xmark")
+            div(class="p-5")
+                div(*ngIf="officialCandidates.length===0", class="py-12 text-center text-[13px] text-zinc-400") 수집된 후보가 없습니다.
+                div(class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3")
+                    div(*ngFor="let c of officialCandidates; trackBy: trackById", class="border border-zinc-100 rounded-lg overflow-hidden bg-white")
+                        div(class="official-candidate-image")
+                            img(*ngIf="candidateImage(c)",
+                                [src]="candidateImage(c)",
+                                [alt]="c.product_name",
+                                loading="lazy",
+                                (error)="markCandidateImageFailed(c)")
+                            div(*ngIf="!candidateImage(c)", class="official-candidate-empty")
+                                i(class="fa-solid fa-image")
+                        div(class="p-3 space-y-2")
+                            div
+                                p(class="text-[13px] font-semibold text-zinc-900 truncate") {{ c.product_name }}
+                                p(class="text-[11px] text-zinc-500 truncate") {{ c.brewery_name }}
+                            p(class="text-[11px] text-zinc-500 line-clamp-2") {{ c.reason }}
+                            p(class="text-[10px] text-rose-600") {{ c.legal_note }}
+                            div(class="flex items-center justify-between gap-2 pt-1")
+                                a([href]="c.source_page_url", target="_blank", rel="noopener", class="text-[11px] text-amber-700 hover:underline truncate") 원본 페이지
+                                button(class="shrink-0 px-2 py-1 rounded bg-zinc-900 text-white text-[11px]",
+                                       (click)="useOfficialCandidate(c)") 허락 확인 후 입력
+
+    //- 등록/수정 모달
+    div(class="admin-liquor-modal fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4",
+        [class.admin-liquor-modal-hidden]="!showForm",
+        [attr.aria-hidden]="!showForm",
+        (click)="closeForm($event)")
+        div(class="admin-liquor-modal-panel bg-white rounded-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto",
+            (click)="$event.stopPropagation()")
+            div(class="flex items-center justify-between px-5 py-3 border-b border-zinc-100 sticky top-0 bg-white z-10")
+                div
+                    h2(class="text-[14px] font-bold") {{ form.id ? '상품 수정' : '새 상품 등록' }}
+                    p(*ngIf="editBusy", class="text-[11px] text-zinc-400 mt-0.5") 상품 정보를 불러오는 중입니다.
+                button(type="button", class="text-zinc-400 hover:text-zinc-700", (click)="closeForm($event)")
+                    i(class="fa-solid fa-xmark")
+
+            div(class="p-5 space-y-3")
+                div(class="flex items-center gap-2 text-[11px] text-zinc-500")
+                    span(class="px-2 py-0.5 rounded bg-zinc-100 text-zinc-600") 기본 정보
+                    span 이미지는 URL 입력 즉시 미리보기로 확인할 수 있습니다.
+                div(class="grid grid-cols-1 sm:grid-cols-2 gap-3")
+                    div
+                        label(class="block text-[12px] font-semibold mb-1") 상품명 *
+                        input(type="text", [(ngModel)]="form.name", class="w-full px-2 py-1.5 border border-zinc-200 rounded text-[13px]")
+                    div
+                        label(class="block text-[12px] font-semibold mb-1") 양조장 *
+                        select([(ngModel)]="form.brewery_id", class="w-full px-2 py-1.5 border border-zinc-200 rounded text-[13px] bg-white")
+                            option(*ngFor="let b of breweries; trackBy: trackById", [value]="b.id") {{ b.name }}
+                    div
+                        label(class="block text-[12px] font-semibold mb-1") 주종
+                        select([(ngModel)]="form.category", class="w-full px-2 py-1.5 border border-zinc-200 rounded text-[13px] bg-white")
+                            option(*ngFor="let c of categories; trackBy: trackByValue", [value]="c") {{ c }}
+                    div
+                        label(class="block text-[12px] font-semibold mb-1") 법적 분류
+                        select([(ngModel)]="form.legal_category", class="w-full px-2 py-1.5 border border-zinc-200 rounded text-[13px] bg-white")
+                            option(*ngFor="let l of legals; trackBy: trackByValue", [value]="l") {{ l }}
+                    div
+                        label(class="block text-[12px] font-semibold mb-1") 지역
+                        select([(ngModel)]="form.region", class="w-full px-2 py-1.5 border border-zinc-200 rounded text-[13px] bg-white")
+                            option(*ngFor="let r of regions; trackBy: trackByValue", [value]="r") {{ r }}
+                    div
+                        label(class="block text-[12px] font-semibold mb-1") 가격(원) *
+                        input(type="number", [(ngModel)]="form.price", class="w-full px-2 py-1.5 border border-zinc-200 rounded text-[13px]")
+                    div
+                        label(class="block text-[12px] font-semibold mb-1") 재고
+                        input(type="number", min="0", [(ngModel)]="form.stock", class="w-full px-2 py-1.5 border border-zinc-200 rounded text-[13px]")
+                    div
+                        label(class="block text-[12px] font-semibold mb-1") 도수(%)
+                        input(type="number", step="0.1", [(ngModel)]="form.abv", class="w-full px-2 py-1.5 border border-zinc-200 rounded text-[13px]")
+                    div
+                        label(class="block text-[12px] font-semibold mb-1") 용량(ml)
+                        input(type="number", [(ngModel)]="form.volume", class="w-full px-2 py-1.5 border border-zinc-200 rounded text-[13px]")
+
+                div
+                    label(class="block text-[12px] font-semibold mb-1") 설명
+                    textarea([(ngModel)]="form.description", rows="3", class="w-full px-2 py-1.5 border border-zinc-200 rounded text-[13px]")
+                div(class="grid grid-cols-1 sm:grid-cols-2 gap-3")
+                    div
+                        label(class="block text-[12px] font-semibold mb-1") 원재료 (쉼표로 구분)
+                        textarea([(ngModel)]="form.ingredients", rows="2", placeholder="쌀, 누룩, 정제수", class="w-full px-2 py-1.5 border border-zinc-200 rounded text-[13px]")
+                    div
+                        label(class="block text-[12px] font-semibold mb-1") 보관 방법
+                        textarea([(ngModel)]="form.storage", rows="2", placeholder="냉장 보관", class="w-full px-2 py-1.5 border border-zinc-200 rounded text-[13px]")
+                div
+                    label(class="block text-[12px] font-semibold mb-1") 제조 방식
+                    textarea([(ngModel)]="form.production_method", rows="2", placeholder="저온 발효, 숙성 방식 등", class="w-full px-2 py-1.5 border border-zinc-200 rounded text-[13px]")
+                div
+                    label(class="block text-[12px] font-semibold mb-1") 페어링 (쉼표로 구분)
+                    input(type="text", [(ngModel)]="form.pairing", placeholder="전, 보쌈, 김치", class="w-full px-2 py-1.5 border border-zinc-200 rounded text-[13px]")
+
+                div(class="grid grid-cols-1 sm:grid-cols-[160px_1fr] gap-3 border border-zinc-100 rounded-lg p-3")
+                    div(class="admin-liquor-preview")
+                        img(*ngIf="formPreviewUrl",
+                            [src]="formPreviewUrl",
+                            [alt]="form.name || '상품 이미지'",
+                            (error)="markFormImageFailed()")
+                        i(*ngIf="!formPreviewUrl", class="fa-solid fa-wine-bottle")
+                    div(class="space-y-2")
+                        div
+                            label(class="block text-[12px] font-semibold mb-1") 이미지 URL
+                            input(type="text", [(ngModel)]="form.image_url", (ngModelChange)="onFormImageChange($event)", placeholder="CC0/퍼블릭 도메인 이미지 URL", class="w-full px-2 py-1.5 border border-zinc-200 rounded text-[13px]")
+                            p(*ngIf="form.image_url && formImageFailed", class="text-[10px] text-rose-600 mt-1") 이미지를 불러오지 못했습니다. URL과 외부 이미지 접근 허용 여부를 확인하세요.
+                        div(class="grid grid-cols-1 sm:grid-cols-2 gap-2")
+                            div
+                                label(class="block text-[12px] font-semibold mb-1") 라이선스
+                                input(type="text", [(ngModel)]="form.image_license", placeholder="CC0 / Public Domain 등", class="w-full px-2 py-1.5 border border-zinc-200 rounded text-[13px]")
+                            div
+                                label(class="block text-[12px] font-semibold mb-1") 제공처
+                                input(type="text", [(ngModel)]="form.image_provider", placeholder="Wikimedia Commons", class="w-full px-2 py-1.5 border border-zinc-200 rounded text-[13px]")
+                        div
+                            label(class="block text-[12px] font-semibold mb-1") 저작자
+                            input(type="text", [(ngModel)]="form.image_author", class="w-full px-2 py-1.5 border border-zinc-200 rounded text-[13px]")
+                        div
+                            label(class="block text-[12px] font-semibold mb-1") 원본/라이선스 링크
+                            input(type="text", [(ngModel)]="form.image_source_url", placeholder="원본 파일 페이지", class="w-full px-2 py-1.5 border border-zinc-200 rounded text-[13px]")
+                            input(type="text", [(ngModel)]="form.image_license_url", placeholder="라이선스 URL", class="w-full mt-1 px-2 py-1.5 border border-zinc-200 rounded text-[13px]")
+                            div(class="flex flex-wrap gap-2 mt-1")
+                                a(*ngIf="form.image_source_url", [href]="form.image_source_url", target="_blank", rel="noopener", class="text-[11px] text-amber-700 hover:underline") 원본 확인
+                                a(*ngIf="form.image_license_url", [href]="form.image_license_url", target="_blank", rel="noopener", class="text-[11px] text-amber-700 hover:underline") 라이선스 확인
+                        p(class="text-[11px] text-zinc-500") 수동 입력 시에도 상업적 이용 가능 여부, 저작자 표시 조건, 원본 출처를 확인하세요.
+
+                //- 맛 프로필
+                div(class="grid grid-cols-3 gap-2")
+                    div
+                        label(class="block text-[11px] font-semibold mb-1") 단맛
+                        input(type="number", min="1", max="5", [(ngModel)]="form.taste_sweet", class="w-full px-2 py-1.5 border border-zinc-200 rounded text-[13px]")
+                    div
+                        label(class="block text-[11px] font-semibold mb-1") 산미
+                        input(type="number", min="1", max="5", [(ngModel)]="form.taste_acidity", class="w-full px-2 py-1.5 border border-zinc-200 rounded text-[13px]")
+                    div
+                        label(class="block text-[11px] font-semibold mb-1") 바디감
+                        input(type="number", min="1", max="5", [(ngModel)]="form.taste_body", class="w-full px-2 py-1.5 border border-zinc-200 rounded text-[13px]")
+
+                div(class="flex items-center gap-4 pt-2 border-t border-zinc-100")
+                    label(class="flex items-center gap-2 text-[12px]")
+                        input(type="checkbox", [(ngModel)]="form.delivery_available")
+                        span 통신판매(택배) 가능
+                    div(class="flex items-center gap-2")
+                        label(class="text-[12px] font-semibold") 승인 상태
+                        select([(ngModel)]="form.sale_approval_status", class="px-2 py-1 border border-zinc-200 rounded text-[12px] bg-white")
+                            option(value="pending") 검토 대기
+                            option(value="approved") 판매 승인
+                            option(value="rejected") 판매 불가
+
+                div(class="bg-amber-50 border border-amber-200 rounded p-2 text-[11px] text-amber-800")
+                    i(class="fa-solid fa-triangle-exclamation mr-1")
+                    | 일반주류는 통신판매가 제한됩니다. 민속주·지역특산주만 택배 판매가 허용됩니다.
+
+            div(class="flex justify-end gap-2 px-5 py-3 border-t border-zinc-100 sticky bottom-0 bg-white")
+                button(type="button", class="px-4 py-1.5 rounded border border-zinc-200 text-[12px]", (click)="closeForm($event)") 취소
+                button(type="button", class="px-4 py-1.5 rounded bg-amber-600 text-white text-[12px] font-semibold", (click)="save()") 저장

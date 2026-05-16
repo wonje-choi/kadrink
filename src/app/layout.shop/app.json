@@ -1,0 +1,20 @@
+{
+    "mode": "layout",
+    "id": "layout.shop",
+    "title": "Shop",
+    "namespace": "shop",
+    "viewuri": "shop",
+    "category": "theme",
+    "controller": "",
+    "ng.build": {
+        "id": "layout.shop",
+        "name": "LayoutShopComponent",
+        "path": "./layout.shop/layout.shop.component"
+    },
+    "ng": {
+        "selector": "wiz-layout-shop",
+        "inputs": [],
+        "outputs": []
+    },
+    "template": "wiz-layout-shop()"
+}

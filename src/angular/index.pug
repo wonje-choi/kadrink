@@ -7,6 +7,9 @@ html(lang="en")
         
         meta(name='viewport' content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0')
         meta(http-equiv='X-UA-Compatible' content='ie=edge')
+        meta(http-equiv='Cache-Control' content='no-cache, no-store, must-revalidate')
+        meta(http-equiv='Pragma' content='no-cache')
+        meta(http-equiv='Expires' content='0')
 
         // pwa config
         meta(name='msapplication-TileColor' content='#6C8DF6')
@@ -28,12 +31,8 @@ html(lang="en")
         link(rel="icon" sizes="192x192" href="/assets/brand/icon.ico")
         link(rel="icon" sizes="57x57" href="/assets/brand/icon.ico")
 
-        link(rel="manifest" href="/manifest.json")
-
-        script(type="text/javascript").
-            if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('/sw.js', {scope: '/'}).then((reg) => {});
-            }
-
     body
+        script.
+            var u = void 0;
+            window.u = u;
         app-root

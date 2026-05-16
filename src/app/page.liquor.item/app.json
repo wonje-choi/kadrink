@@ -1,0 +1,21 @@
+{
+    "mode": "page",
+    "id": "page.liquor.item",
+    "title": "/liquor/:id",
+    "namespace": "liquor.item",
+    "viewuri": "/liquor/:id",
+    "layout": "layout.shop",
+    "category": "shop",
+    "controller": "base",
+    "ng.build": {
+        "id": "page.liquor.item",
+        "name": "PageLiquorItemComponent",
+        "path": "./page.liquor.item/page.liquor.item.component"
+    },
+    "ng": {
+        "selector": "wiz-page-liquor-item",
+        "inputs": [],
+        "outputs": []
+    },
+    "template": "wiz-page-liquor-item()"
+}

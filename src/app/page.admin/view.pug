@@ -1,0 +1,65 @@
+div(class="w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6")
+
+    div(class="flex items-center justify-between")
+        div
+            h1(class="text-lg font-bold text-zinc-900")
+                i(class="fa-solid fa-shield-halved size-6 mr-2 text-amber-700")
+                | 관리자 대시보드
+            p(class="text-[12px] text-zinc-500 mt-0.5") 전체 운영 현황 한눈에 보기 (mock)
+        div(class="flex gap-2")
+            a(href="/admin/liquor", class="px-3 py-1.5 rounded-md bg-amber-600 text-white text-[12px]") 상품 관리
+            a(href="/admin/users", class="px-3 py-1.5 rounded-md bg-white border border-zinc-200 text-[12px]") 고객
+            a(href="/admin/data", class="px-3 py-1.5 rounded-md bg-white border border-zinc-200 text-[12px]") 데이터
+
+    //- 상품 통계
+    section
+        h2(class="text-[14px] font-bold text-zinc-900 mb-2") 상품
+        div(class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3")
+            div(class="bg-white border border-zinc-100 rounded-xl p-4")
+                p(class="text-[11px] text-zinc-500") 전체
+                p(class="text-2xl font-bold text-zinc-900 mt-1") {{ liquor.total }}
+            div(class="bg-white border border-emerald-200 rounded-xl p-4")
+                p(class="text-[11px] text-emerald-600") 판매 승인
+                p(class="text-2xl font-bold text-emerald-700 mt-1") {{ liquor.approved }}
+            div(class="bg-white border border-amber-200 rounded-xl p-4")
+                p(class="text-[11px] text-amber-600") 검토 대기
+                p(class="text-2xl font-bold text-amber-700 mt-1") {{ liquor.pending }}
+            div(class="bg-white border border-rose-200 rounded-xl p-4")
+                p(class="text-[11px] text-rose-600") 판매 불가
+                p(class="text-2xl font-bold text-rose-700 mt-1") {{ liquor.rejected }}
+            div(class="bg-white border border-blue-200 rounded-xl p-4")
+                p(class="text-[11px] text-blue-600") 택배 가능
+                p(class="text-2xl font-bold text-blue-700 mt-1") {{ liquor.delivery }}
+
+    //- 기타
+    section
+        div(class="grid grid-cols-1 sm:grid-cols-3 gap-3")
+            a(href="/admin/users", class="bg-white border border-zinc-100 rounded-xl p-4 hover:border-amber-300")
+                p(class="text-[11px] text-zinc-500") 가입 고객
+                p(class="text-2xl font-bold text-zinc-900 mt-1") {{ users }}
+                p(class="text-[11px] text-amber-700 mt-1") 고객 관리 →
+            div(class="bg-white border border-zinc-100 rounded-xl p-4")
+                p(class="text-[11px] text-zinc-500") 등록된 양조장
+                p(class="text-2xl font-bold text-zinc-900 mt-1") {{ breweries }}
+            a(href="/admin/data", class="bg-white border border-zinc-100 rounded-xl p-4 hover:border-amber-300")
+                p(class="text-[11px] text-zinc-500") 수집된 뉴스
+                p(class="text-2xl font-bold text-zinc-900 mt-1") {{ news }}
+                p(class="text-[11px] text-amber-700 mt-1") 데이터 관리 →
+
+    //- 최근 크롤링
+    section(class="bg-white border border-zinc-100 rounded-xl p-4")
+        h2(class="text-[14px] font-bold text-zinc-900 mb-2") 최근 데이터 수집
+        div(*ngIf="latestLog", class="text-[12px] text-zinc-700 space-y-1")
+            p · 출처: {{ latestLog.source }}
+            p · 유형: {{ latestLog.type }} / 상태: {{ latestLog.status }}
+            p · 메시지: {{ latestLog.message }}
+            p · 수집: {{ latestLog.items_count }}건 · {{ latestLog.executed_at }}
+        p(*ngIf="!latestLog", class="text-[12px] text-zinc-400") 수집 이력이 없습니다. 데이터 관리에서 mock 실행해 보세요.
+
+    div(class="bg-zinc-50 border border-zinc-200 rounded-lg p-4 text-[11px] text-zinc-600 leading-relaxed")
+        p
+            i(class="fa-solid fa-circle-info mr-1")
+            strong 운영 안내
+        p · 결제·배송·SMS·메일 발송은 실제 외부 시스템과 연동되지 않은 mock 기능입니다.
+        p · 사용자 페이지에는 sale_approval_status가 approved 인 상품만 노출됩니다.
+        p · 일반 주류는 현행법상 통신판매 제한이 있으므로 등록 시 검토필요로 분류하세요.

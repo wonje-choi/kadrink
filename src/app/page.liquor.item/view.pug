@@ -1,0 +1,183 @@
+div(*ngIf="loaded && item", class="w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6")
+
+    //- 상단 컴플라이언스 고지
+    div(class="bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 text-[12px] text-amber-900")
+        i(class="fa-solid fa-circle-info mr-1")
+        | 실제 구매 전 판매자의 주류 면허·통신판매 승인 여부를 반드시 확인하세요. (현재 결제·배송은 모의 기능)
+
+    //- ========== 상단: 이미지 + 핵심 정보 ==========
+    div(class="grid grid-cols-1 md:grid-cols-2 gap-6")
+
+        //- 이미지
+        div(class="liquor-hero-image bg-gradient-to-br from-amber-100 via-rose-100 to-emerald-100 rounded-2xl aspect-square flex items-center justify-center overflow-hidden")
+            img(*ngIf="liquorImage()",
+                [src]="liquorImage()",
+                [alt]="item.name",
+                loading="eager",
+                (error)="markImageFailed()")
+            i(*ngIf="!liquorImage()", class="fa-solid fa-wine-bottle text-amber-700/40 text-8xl")
+
+        //- 정보
+        div(class="space-y-3")
+            div(class="flex flex-wrap gap-1.5")
+                span(class="text-[11px] px-2 py-0.5 rounded font-semibold", [class]="legal()?.bg + ' ' + legal()?.text") {{ legal()?.label }}
+                span(class="text-[11px] px-2 py-0.5 rounded font-semibold", [class]="delivery()?.bg + ' ' + delivery()?.text") {{ delivery()?.label }}
+                span(class="text-[11px] px-2 py-0.5 rounded bg-zinc-100 text-zinc-700") {{ item.category }}
+
+            h1(class="text-xl sm:text-2xl font-bold text-zinc-900 leading-snug") {{ item.name }}
+            p(class="text-[13px] text-zinc-500") {{ item.brewery_name }} · {{ item.region }}
+
+            div(class="flex items-center gap-3 text-[13px] text-zinc-600")
+                span
+                    i(class="fa-solid fa-percent mr-1 text-zinc-400")
+                    | {{ item.abv }}%
+                span
+                    i(class="fa-solid fa-bottle-water mr-1 text-zinc-400")
+                    | {{ item.volume }}ml
+                span
+                    i(class="fa-solid fa-star text-amber-400 mr-1")
+                    | {{ item.rating_avg || '-' }} ({{ item.rating_count }})
+
+            div(class="text-2xl font-bold text-amber-700 mt-2") {{ formatPrice(item.price) }}
+
+            //- 맛 프로필
+            div(class="bg-zinc-50 rounded-lg p-3 space-y-2")
+                p(class="text-[12px] font-semibold text-zinc-700") 맛 프로필
+                div(*ngFor="let t of [{l:'단맛',v:item.taste_sweet},{l:'산미',v:item.taste_acidity},{l:'바디감',v:item.taste_body}]",
+                    class="flex items-center gap-2 text-[12px]")
+                    span(class="w-12 text-zinc-500") {{ t.l }}
+                    div(class="flex-1 bg-white rounded-full h-2 overflow-hidden")
+                        div(class="h-full bg-amber-500 rounded-full", [style.width.%]="t.v * 20")
+                    span(class="w-6 text-zinc-700 font-semibold text-right") {{ t.v }}/5
+
+            //- 액션
+            div(class="flex items-center gap-2 pt-3")
+                div(class="flex items-center border border-zinc-200 rounded-md")
+                    button(class="px-3 py-2 text-zinc-500 hover:text-zinc-900",
+                           (click)="quantity = quantity > 1 ? quantity - 1 : 1") -
+                    span(class="px-3 text-[13px]") {{ quantity }}
+                    button(class="px-3 py-2 text-zinc-500 hover:text-zinc-900",
+                           (click)="quantity = quantity + 1") +
+                button(class="flex-1 px-4 py-2.5 rounded-md bg-amber-600 text-white text-[14px] font-semibold hover:bg-amber-700",
+                       (click)="mockOrder()")
+                    i(class="fa-solid fa-cart-shopping mr-1")
+                    | 모의 주문하기
+                button(class="px-3 py-2.5 rounded-md border border-zinc-200 hover:bg-zinc-50",
+                       (click)="toggleFavorite()",
+                       [class.text-rose-600]="isFav",
+                       [class.border-rose-300]="isFav")
+                    i(class="fa-solid fa-heart")
+
+            p(class="text-[11px] text-zinc-400 italic") ※ 결제 버튼은 모의 기능이며 실제 결제·배송은 이뤄지지 않습니다.
+            p(*ngIf="imageCredit()", class="text-[10px] text-zinc-400")
+                | 이미지: {{ imageCredit() }}
+                a(*ngIf="item.image_source_url", [href]="item.image_source_url", target="_blank", rel="noopener", class="ml-1 text-amber-700 hover:underline") 출처
+
+    //- ========== 가격 변동 그래프 ==========
+    section(*ngIf="history.length > 1", class="bg-white rounded-xl border border-zinc-100 p-4")
+        div(class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-1 mb-3")
+            div
+                h2(class="text-[14px] font-bold text-zinc-900") 최근 가격 변동
+                p(class="text-[11px] text-zinc-400") {{ pricePeriod() }} · 최근 {{ history.length }}회 가격 기록 (mock)
+            div(class="flex gap-3 text-[11px] text-zinc-500")
+                span 최저 #[strong(class="text-zinc-800") {{ formatPrice(minPrice) }}]
+                span 최고 #[strong(class="text-zinc-800") {{ formatPrice(maxPrice) }}]
+
+        div(class="price-line-scroll")
+            div(class="price-line-panel")
+                div(class="price-y-axis")
+                    span {{ formatPrice(maxPrice) }}
+                    span {{ formatPrice(midPrice) }}
+                    span {{ formatPrice(minPrice) }}
+                div(class="price-line-body")
+                    div(class="price-line-plot")
+                        svg(class="price-line-svg", viewBox="0 0 100 100", preserveAspectRatio="none", aria-hidden="true")
+                            line(class="price-grid", x1="0", x2="100", y1="10", y2="10")
+                            line(class="price-grid", x1="0", x2="100", y1="50", y2="50")
+                            line(class="price-grid", x1="0", x2="100", y1="90", y2="90")
+                            polygon(class="price-area", [attr.points]="priceAreaPoints")
+                            polyline(class="price-line", [attr.points]="priceLinePoints")
+                        div(*ngFor="let p of priceChartPoints", class="price-point", [style.left.%]="p.x", [style.top.%]="p.y", [title]="p.date + ' / ' + formatPrice(p.price)")
+                            span(class="price-point-dot")
+                    div(class="price-x-axis")
+                        span(*ngFor="let p of priceChartPoints") {{ p.label }}
+
+        div(class="price-history-records")
+            div(*ngFor="let p of priceChartPoints", class="price-history-record")
+                span(class="price-history-date") {{ p.date }}
+                strong(class="price-history-price") {{ formatPrice(p.price) }}
+                span(class="price-history-delta",
+                     [class.text-rose-600]="p.delta > 0",
+                     [class.text-blue-600]="p.delta < 0",
+                     [class.text-zinc-400]="p.delta === 0") {{ formatDelta(p.delta) }}
+
+    //- ========== 상세 정보 ==========
+    section(class="bg-white rounded-xl border border-zinc-100 p-5 space-y-4")
+        h2(class="text-[14px] font-bold text-zinc-900") 상품 상세
+        p(class="text-[13px] text-zinc-700 leading-relaxed whitespace-pre-line") {{ item.description }}
+
+        div(class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2")
+            div
+                p(class="text-[12px] font-semibold text-zinc-700 mb-1") 원재료
+                div(class="flex flex-wrap gap-1")
+                    span(*ngFor="let i of ingredientList()", class="text-[11px] px-2 py-0.5 rounded bg-emerald-50 text-emerald-700") {{ i }}
+            div
+                p(class="text-[12px] font-semibold text-zinc-700 mb-1") 어울리는 음식
+                div(class="flex flex-wrap gap-1")
+                    span(*ngFor="let p of pairingList()", class="text-[11px] px-2 py-0.5 rounded bg-rose-50 text-rose-700") {{ p }}
+            div
+                p(class="text-[12px] font-semibold text-zinc-700 mb-1") 제조 방식
+                p(class="text-[12px] text-zinc-600 whitespace-pre-line") {{ item.production_method || '-' }}
+            div
+                p(class="text-[12px] font-semibold text-zinc-700 mb-1") 보관 방법
+                p(class="text-[12px] text-zinc-600 whitespace-pre-line") {{ item.storage || '-' }}
+
+    //- ========== 양조장 ==========
+    section(class="bg-white rounded-xl border border-zinc-100 p-5")
+        h2(class="text-[14px] font-bold text-zinc-900 mb-2") 양조장
+        a([href]="'/brewery/' + item.brewery_id", class="block hover:underline")
+            div(class="flex items-center gap-3")
+                div(class="w-12 h-12 rounded-full bg-gradient-to-br from-rose-200 to-amber-200 flex items-center justify-center")
+                    i(class="fa-solid fa-warehouse text-rose-700/60")
+                div
+                    p(class="text-[13px] font-semibold text-zinc-900") {{ item.brewery_name }}
+                    p(class="text-[11px] text-zinc-500") {{ item.region }}
+
+    //- ========== 리뷰 ==========
+    section(class="bg-white rounded-xl border border-zinc-100 p-5 space-y-4")
+        div(class="flex items-end justify-between")
+            h2(class="text-[14px] font-bold text-zinc-900") 리뷰 ({{ reviews.length }})
+            span(class="text-[12px] text-amber-700")
+                i(class="fa-solid fa-star mr-1")
+                | {{ item.rating_avg || '-' }} / 5
+
+        //- 리뷰 작성
+        div(class="border border-zinc-100 rounded-lg p-3 space-y-2")
+            div(class="flex items-center gap-1")
+                span(class="text-[12px] text-zinc-500 mr-1") 평점
+                button(*ngFor="let s of stars(5); let i = index",
+                       (click)="newReview.rating = i+1",
+                       class="text-lg",
+                       [class.text-amber-400]="newReview.rating > i",
+                       [class.text-zinc-200]="newReview.rating <= i")
+                    i(class="fa-solid fa-star")
+            textarea(class="w-full px-3 py-2 border border-zinc-200 rounded-md text-[13px] resize-none",
+                     rows="2", placeholder="향, 맛, 어울린 음식 등 자유롭게 작성해주세요.",
+                     [(ngModel)]="newReview.content")
+            div(class="flex justify-end")
+                button(class="px-4 py-1.5 rounded-md bg-zinc-900 text-white text-[12px]", (click)="submitReview()") 등록
+
+        //- 리뷰 목록
+        div(*ngIf="reviews.length === 0", class="text-center py-6 text-[12px] text-zinc-400") 첫 리뷰를 남겨보세요.
+        div(*ngFor="let r of reviews", class="border-t border-zinc-100 pt-3 first:border-t-0 first:pt-0")
+            div(class="flex items-center justify-between")
+                div(class="flex items-center gap-2")
+                    span(class="text-[12px] font-semibold text-zinc-800") {{ r.user_name }}
+                    span(class="text-amber-400 text-[11px]")
+                        i(*ngFor="let s of stars(r.rating)", class="fa-solid fa-star")
+                span(class="text-[10px] text-zinc-400") {{ r.created }}
+            p(class="text-[13px] text-zinc-700 mt-1 whitespace-pre-line") {{ r.content }}
+
+    //- ========== 하단 컴플라이언스 ==========
+    div(class="bg-zinc-50 border border-zinc-200 rounded-lg p-4 text-[11px] text-zinc-600 space-y-1")
+        p(*ngFor="let n of compliance()") · {{ n }}

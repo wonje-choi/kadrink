@@ -1,0 +1,21 @@
+{
+    "mode": "page",
+    "id": "page.login",
+    "title": "/login",
+    "namespace": "login",
+    "viewuri": "/login",
+    "layout": "layout.empty",
+    "category": "auth",
+    "controller": "",
+    "ng.build": {
+        "id": "page.login",
+        "name": "PageLoginComponent",
+        "path": "./page.login/page.login.component"
+    },
+    "ng": {
+        "selector": "wiz-page-login",
+        "inputs": [],
+        "outputs": []
+    },
+    "template": "wiz-page-login()"
+}

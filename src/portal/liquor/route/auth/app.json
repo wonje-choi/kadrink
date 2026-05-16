@@ -1,0 +1,8 @@
+{
+    "id": "auth",
+    "title": "/api/auth/<path:path>",
+    "route": "/api/auth/<path:path>",
+    "viewuri": "",
+    "category": "api",
+    "controller": "base"
+}

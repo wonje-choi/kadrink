@@ -1,11 +1,21 @@
 {
     "mode": "page",
     "id": "page.mypage",
-    "title": "/mypage",
+    "title": "/mypage/:tab?",
     "namespace": "mypage",
-    "viewuri": "/mypage",
-    "category": "",
+    "viewuri": "/mypage/:tab?",
+    "layout": "layout.shop",
+    "category": "shop",
     "controller": "user",
-    "layout": "layout.sidebar",
+    "ng.build": {
+        "id": "page.mypage",
+        "name": "PageMypageComponent",
+        "path": "./page.mypage/page.mypage.component"
+    },
+    "ng": {
+        "selector": "wiz-page-mypage",
+        "inputs": [],
+        "outputs": []
+    },
     "template": "wiz-page-mypage()"
 }

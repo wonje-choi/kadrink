@@ -97,18 +97,27 @@ class User:
         """사용자 생성
 
         Args:
-            data: {"email", "password", "name", "role"} dict
+            data: {"email", "password", "name", "role", ...} dict
 
         Returns:
-            생성된 사용자 ID
+            생성된 사용자 dict (비밀번호 제외)
         """
+        import uuid
         now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        if not data.get('id'):
+            data['id'] = uuid.uuid4().hex[:24]
+        # 중복 이메일 검사
+        if data.get('email'):
+            existing = self.db.get(email=data['email'])
+            if existing:
+                raise Exception("이미 가입된 이메일입니다.")
         data['password'] = self._hash_password(data['password'])
         data['created'] = now
         data['updated'] = now
         if not data.get('role'):
             data['role'] = 'user'
-        return self.db.insert(data)
+        self.db.insert(data)
+        return self.get(data['id'])
 
     def update_profile(self, id, **fields):
         """프로필 업데이트 (name, mobile 등)

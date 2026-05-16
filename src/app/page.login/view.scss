@@ -1,0 +1,11 @@
+:host {
+    display: block;
+    height: 100%;
+}
+
+.bg-pattern {
+    background:
+        radial-gradient(at 20% 20%, rgba(251, 191, 36, 0.15) 0, transparent 40%),
+        radial-gradient(at 80% 80%, rgba(220, 38, 38, 0.10) 0, transparent 40%),
+        linear-gradient(135deg, #fff7ed 0%, #fef2f2 100%);
+}
